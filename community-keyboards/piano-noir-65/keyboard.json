@@ -1,0 +1,16 @@
+{
+  "formatVersion": 1,
+  "name": "Piano Noir 65",
+  "author": "602tuan",
+  "colors": {
+    "mouseBody": "#1A1A1A",
+    "mouseBorder": "#000000",
+    "wheel": "#FAFAFA",
+    "base": "#111111",
+    "deck": "#1E1E1E",
+    "key": "#F7F7F5",
+    "keyBorder": "#C9C9C9",
+    "accent": "#0A0A0A",
+    "darkText": true
+  }
+}
