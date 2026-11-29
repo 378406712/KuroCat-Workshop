@@ -1,0 +1,16 @@
+{
+  "formatVersion": 1,
+  "name": "Togawa Sakicat 黑白",
+  "author": "602tuan",
+  "colors": {
+    "mouseBody": "#1C1C1C",
+    "mouseBorder": "#000000",
+    "wheel": "#FFFFFF",
+    "base": "#0D0D0D",
+    "deck": "#000000",
+    "key": "#FFFFFF",
+    "keyBorder": "#CFCFCF",
+    "accent": "#2B2B2B",
+    "darkText": true
+  }
+}
