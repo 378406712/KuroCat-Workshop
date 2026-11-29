@@ -1,0 +1,230 @@
+{
+  "formatVersion": 1,
+  "minAppVersion": "1.4.0",
+  "name": "经典汤姆猫",
+  "author": "你的昵称",
+  "idleLegs": "chest",
+  "palette": {
+    "body": "#8C9BA5",
+    "bodyShade": "#788895",
+    "belly": "#F5F2EA",
+    "legs": "#8C9BA5",
+    "paws": "#F5F2EA",
+    "earOuter": "#8C9BA5",
+    "earInner": "#E7A7A7",
+    "nose": "#3B4248",
+    "mouth": "#3B4248",
+    "iris": "#A6C94A",
+    "pupil": "#1C2024",
+    "headBody": "#8C9BA5",
+    "tail": "#8C9BA5",
+    "tailTip": "#2E3438",
+    "whiskers": "#F5F2EACC",
+    "crease": "#6E7D8899",
+    "outline": "#5D6A74",
+    "stripes": "#6E7D88"
+  },
+  "regions": [
+    {
+      "space": "body",
+      "fill": "#F5F2EA",
+      "alpha": 1,
+      "anchors": [
+        {
+          "x": -30,
+          "y": -76,
+          "inX": -34,
+          "inY": -60,
+          "outX": -16,
+          "outY": -72
+        },
+        {
+          "x": 0,
+          "y": -64,
+          "inX": -14,
+          "inY": -70,
+          "outX": 14,
+          "outY": -70
+        },
+        {
+          "x": 30,
+          "y": -76,
+          "inX": 16,
+          "inY": -72,
+          "outX": 34,
+          "outY": -60
+        },
+        {
+          "x": 36,
+          "y": -10,
+          "inX": 34,
+          "inY": -40,
+          "outX": 38,
+          "outY": 6
+        },
+        {
+          "x": 28,
+          "y": 18,
+          "inX": 34,
+          "inY": 12,
+          "outX": 12,
+          "outY": 22
+        },
+        {
+          "x": -28,
+          "y": 18,
+          "inX": -12,
+          "inY": 22,
+          "outX": -34,
+          "outY": 12
+        },
+        {
+          "x": -36,
+          "y": -10,
+          "inX": -38,
+          "inY": 6,
+          "outX": -34,
+          "outY": -40
+        }
+      ]
+    },
+    {
+      "space": "head",
+      "fill": "#F5F2EA",
+      "alpha": 1,
+      "anchors": [
+        {
+          "x": -34,
+          "y": 4,
+          "inX": -38,
+          "inY": 12,
+          "outX": -24,
+          "outY": -2
+        },
+        {
+          "x": 0,
+          "y": 0,
+          "inX": -14,
+          "inY": -4,
+          "outX": 14,
+          "outY": -4
+        },
+        {
+          "x": 34,
+          "y": 4,
+          "inX": 24,
+          "inY": -2,
+          "outX": 38,
+          "outY": 12
+        },
+        {
+          "x": 34,
+          "y": 22,
+          "inX": 38,
+          "inY": 14,
+          "outX": 26,
+          "outY": 30
+        },
+        {
+          "x": 0,
+          "y": 34,
+          "inX": 18,
+          "inY": 30,
+          "outX": -18,
+          "outY": 30
+        },
+        {
+          "x": -34,
+          "y": 22,
+          "inX": -26,
+          "inY": 30,
+          "outX": -38,
+          "outY": 14
+        }
+      ]
+    }
+  ],
+  "marks": [
+    {
+      "space": "head",
+      "kind": "stroke",
+      "color": "#6E7D88",
+      "alpha": 0.3,
+      "width": 3,
+      "points": [
+        [
+          -12,
+          -26
+        ],
+        [
+          -4,
+          -20
+        ],
+        [
+          0,
+          -26
+        ],
+        [
+          4,
+          -20
+        ],
+        [
+          12,
+          -26
+        ]
+      ]
+    },
+    {
+      "space": "body",
+      "kind": "stroke",
+      "color": "#6E7D88",
+      "alpha": 0.25,
+      "width": 5,
+      "points": [
+        [
+          -46,
+          -58
+        ],
+        [
+          -42,
+          -30
+        ],
+        [
+          -46,
+          -4
+        ]
+      ]
+    },
+    {
+      "space": "body",
+      "kind": "stroke",
+      "color": "#6E7D88",
+      "alpha": 0.25,
+      "width": 5,
+      "points": [
+        [
+          46,
+          -58
+        ],
+        [
+          42,
+          -30
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    }
+  ],
+  "shape": {
+    "build": "standard",
+    "bodyWidth": 0.95,
+    "headScale": 1.08,
+    "cheekFullness": 1.05,
+    "earSize": 1.05,
+    "earPointiness": 1.1,
+    "tailLength": 1.1,
+    "tailThickness": 1.05
+  }
+}
