@@ -93,6 +93,7 @@
   const stageColumn = canvasFrame ? canvasFrame.closest('.stage-column') : null;
   const editModeBanner = document.getElementById('btn-exit-region-edit') || { hidden: true };
   const decoBanner = document.getElementById('deco-banner');
+  const decoRemoveButton = document.getElementById('btn-remove-selected-deco');
   const toastEl = document.getElementById('toast');
 
   // Floating transparent desktop pet layout controller (active when workbench is in .mode-editing)
@@ -504,6 +505,11 @@
     selectedDecoIdx = -1;
     decoBanner.hidden = true;
     renderDecorationsUI();
+  });
+
+  decoRemoveButton.addEventListener('click', () => {
+    removeDecoration(selectedDecoIdx);
+    catCanvas.focus({ preventScroll: true });
   });
 
   function pointInPolygon(pt, poly) {
@@ -1014,6 +1020,15 @@
     if (typingInField || !isWorkshopVisible() || editingRegionIdx >= 0 || draggingDeco) return;
     if ((e.ctrlKey || e.metaKey || e.altKey) && !['ControlLeft', 'ControlRight', 'MetaLeft', 'MetaRight', 'AltLeft', 'AltRight'].includes(e.code)) {
       return;
+    }
+    if ((e.key === 'Delete' || e.key === 'Backspace') && selectedDecoIdx >= 0 &&
+        !e.defaultPrevented && !e.isComposing && !document.querySelector('.modal-backdrop:not([hidden])')) {
+      const partSelection = window.KuroExplodedStudio?.getMode() === 'part' && PixelLayers?.getFloatingTransform();
+      if (!partSelection) {
+        e.preventDefault();
+        removeDecoration(selectedDecoIdx);
+        return;
+      }
     }
     if (document.activeElement === catCanvas && (e.code === 'Space' || e.code.startsWith('Arrow'))) {
       e.preventDefault();
@@ -2044,6 +2059,37 @@
     renderDecorationsUI();
   }
 
+  function removeDecoration(idx) {
+    const decos = rawSkin.decorations;
+    if (!decos[idx]) return;
+    commitHistoryNow();
+    decos.splice(idx, 1);
+    if (selectedDecoIdx === idx) {
+      selectedDecoIdx = -1;
+      draggingDeco = null;
+      decoRemoveButton.hidden = true;
+    } else if (selectedDecoIdx > idx) {
+      selectedDecoIdx--;
+    }
+    syncSkin(true);
+    commitHistoryNow();
+  }
+
+  function positionDecorationRemoveButton() {
+    const deco = resolvedSkin.decorations?.[selectedDecoIdx];
+    if (!deco || decoBanner.hidden) {
+      decoRemoveButton.hidden = true;
+      return;
+    }
+    const T = lastRenderTransforms;
+    const geometry = Renderer.getDecorationOverlayGeometry(deco, resolvedSkin, T.seatX, T.seatY, T.headCenter, animState, T.decoAnchors);
+    decoRemoveButton.hidden = geometry.hidden;
+    if (geometry.hidden) return;
+    const topRight = geometry.corners[1];
+    decoRemoveButton.style.setProperty('--deco-remove-x', `${topRight.x / 360 * 100}%`);
+    decoRemoveButton.style.setProperty('--deco-remove-y', `${topRight.y / 320 * 100}%`);
+  }
+
   function updateDecoInspectorValues() {
     const inspector = document.getElementById('deco-inspector');
     if (!inspector) return;
@@ -2156,12 +2202,7 @@
           delBtn.type = 'button';
           delBtn.className = 'mini-btn danger';
           delBtn.textContent = '摘下';
-          delBtn.addEventListener('click', () => {
-            decos.splice(idx, 1);
-            if (selectedDecoIdx === idx) selectedDecoIdx = -1;
-            else if (selectedDecoIdx > idx) selectedDecoIdx--;
-            syncSkin(true);
-          });
+          delBtn.addEventListener('click', () => removeDecoration(idx));
           acts.appendChild(delBtn);
 
           item.appendChild(meta);
@@ -2192,10 +2233,7 @@
         `;
         card.addEventListener('click', () => {
           if (wornIdx >= 0) {
-            decos.splice(wornIdx, 1);
-            if (selectedDecoIdx === wornIdx) selectedDecoIdx = -1;
-            else if (selectedDecoIdx > wornIdx) selectedDecoIdx--;
-            syncSkin(true);
+            removeDecoration(wornIdx);
             showToast(`已摘下「${b.name}」`);
             return;
           }
@@ -2600,6 +2638,7 @@
       } : null
     });
 
+    positionDecorationRemoveButton();
     requestAnimationFrame(tick);
   }
 

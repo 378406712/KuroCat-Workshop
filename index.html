@@ -104,7 +104,7 @@
     ]
   }
   </script>
-  <link rel="stylesheet" href="styles.css?v=20261128l" />
+  <link rel="stylesheet" href="styles.css?v=20261129a" />
 </head>
 <body>
   <div class="studio-shell">
@@ -552,8 +552,13 @@
 
             <div class="canvas-frame bg-cream" id="canvas-frame">
               <canvas id="cat-canvas" width="720" height="640" tabindex="0" aria-label="小猫实时互动预览区"></canvas>
+              <button type="button" id="btn-remove-selected-deco" class="deco-remove-handle" title="删除配饰" aria-label="删除配饰" aria-keyshortcuts="Delete Backspace" hidden>
+                <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                  <path d="m3 3 6 6m0-6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+                </svg>
+              </button>
               <div class="canvas-overlay-badge" id="deco-banner" hidden>
-                <span>调整配饰：拖动移动位置 · 拖右下角缩放 · 拖顶部圆点旋转</span>
+                <span>调整配饰：拖动移动位置 · 拖右下角缩放 · 拖顶部圆点旋转 · Delete 删除</span>
                 <button type="button" id="btn-exit-deco-edit" class="mini-btn">完成调整</button>
               </div>
               <button type="button" class="fpet-resize-handle" id="btn-pet-resize" hidden title="拖动调整悬浮小猫大小" aria-label="调整悬浮小猫大小"></button>
@@ -1358,13 +1363,13 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="i18n.js?v=20261128b"></script>
+  <script src="i18n.js?v=20261129a"></script>
   <script src="spec.js?v=20261128b"></script>
   <script src="renderer.js?v=20261128l"></script>
   <script src="pixel-layers.js?v=20261128l"></script>
   <script src="decorations.js?v=20261125b"></script>
   <script src="photo-analyzer.js?v=20261125b"></script>
-  <script src="app.js?v=20261128d"></script>
+  <script src="app.js?v=20261129a"></script>
   <script src="exploded-studio.js?v=20261128l"></script>
   <script src="plaza.js?v=20261127a"></script>
 </body>
