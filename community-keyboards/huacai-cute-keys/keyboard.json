@@ -1,0 +1,16 @@
+{
+  "formatVersion": 1,
+  "name": "花菜 · 米白彩糖",
+  "author": "花菜定制",
+  "colors": {
+    "mouseBody": "#F7E7BE",
+    "mouseBorder": "#C2B2A0E8",
+    "wheel": "#EFC77F",
+    "base": "#E6DBC7",
+    "deck": "#F2ECDF",
+    "key": "#FBF6EC",
+    "keyBorder": "#D5CAB6C0",
+    "accent": "#F3C583",
+    "darkText": true
+  }
+}
