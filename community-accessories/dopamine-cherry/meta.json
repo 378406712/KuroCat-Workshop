@@ -1,0 +1,17 @@
+{
+  "title": "小樱桃",
+  "author": "一路向北",
+  "authorUrl": "https://github.com/378406712",
+  "description": "两颗红樱桃带绿叶，挂在头顶上方。",
+  "tags": [
+    "多巴胺",
+    "樱桃",
+    "水果"
+  ],
+  "createdAt": "2026-11-30",
+  "anchor": "headTop",
+  "offsetX": 28,
+  "offsetY": -36,
+  "scale": 0.6,
+  "rotation": 0
+}

@@ -1,0 +1,17 @@
+{
+  "title": "小彩虹",
+  "author": "一路向北",
+  "authorUrl": "https://github.com/378406712",
+  "description": "五色彩虹桥架在头顶，两端缀着白云。",
+  "tags": [
+    "多巴胺",
+    "彩虹",
+    "可爱"
+  ],
+  "createdAt": "2026-11-30",
+  "anchor": "headTop",
+  "offsetX": 0,
+  "offsetY": -20,
+  "scale": 0.85,
+  "rotation": 0
+}
