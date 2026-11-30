@@ -1,0 +1,16 @@
+{
+  "formatVersion": 1,
+  "name": "Dizzy-K98m-plus",
+  "author": "Dizzy",
+  "colors": {
+    "mouseBody": "#D6DADF",
+    "mouseBorder": "#3A3D42",
+    "wheel": "#25272A",
+    "base": "#969DA6",
+    "deck": "#D6DADF",
+    "key": "#25272A",
+    "keyBorder": "#15171A",
+    "accent": "#A2A6AC",
+    "darkText": false
+  }
+}
