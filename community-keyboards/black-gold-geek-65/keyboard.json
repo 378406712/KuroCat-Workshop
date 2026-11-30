@@ -1,0 +1,16 @@
+{
+  "formatVersion": 1,
+  "name": "黑金极客 65",
+  "author": "LebronZz2361",
+  "colors": {
+    "mouseBody": "#0A0A0C",
+    "mouseBorder": "#26262C",
+    "wheel": "#D4AF37",
+    "base": "#050506",
+    "deck": "#141418",
+    "key": "#0B0B0D",
+    "keyBorder": "#B08D2E",
+    "accent": "#D4AF37",
+    "darkText": false
+  }
+}
