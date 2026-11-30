@@ -1,0 +1,16 @@
+{
+  "formatVersion": 1,
+  "name": "POINZ 黄红经典 65%",
+  "author": "perper的小迷弟",
+  "colors": {
+    "mouseBody": "#FFD400",
+    "mouseBorder": "#8A6A2F",
+    "wheel": "#7A1F2C",
+    "base": "#E6B800",
+    "deck": "#7A1F2C",
+    "key": "#FFD400",
+    "keyBorder": "#8A6A2F",
+    "accent": "#922B3A",
+    "darkText": true
+  }
+}
