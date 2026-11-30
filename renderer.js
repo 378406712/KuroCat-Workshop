@@ -6336,7 +6336,7 @@
       if (s.age >= s.lifetime) state.sparkles.splice(i, 1);
     }
 
-    // 2. Expressive states: Anger (fast typing >= 240 KPM / pose='anger'), Dizzy (rapid shake 3.6s / pose='dizzy'), Cat-Ball Sleep & Yawn, Tail Hover & 4-Key Tail Typing, Tablet & RGB Marquee
+    // 2. Expressive states: Anger (fast typing >= 240 KPM / pose='anger'), Dizzy (rapid shake 3.6s / pose='dizzy'), Cat-Ball Sleep, Tail Hover & 4-Key Tail Typing, Tablet & RGB Marquee
     if (state._recentKeyTimes && state._recentKeyTimes.length) {
       while (state._recentKeyTimes.length && nowT - state._recentKeyTimes[0] > 2.5) {
         state._recentKeyTimes.shift();
@@ -6406,7 +6406,7 @@
       state.dizzyPhase = (state.dizzyPhase || 0) + dt * 7.5;
     }
 
-    // Curled-up cat-ball sleep (lieIntensity) & pre-sleep yawn (yawnAmount)
+    // Curled-up cat-ball sleep (lieIntensity)
     const sleepVal = clamp(state.sleepiness || 0, 0, 1);
     const lieTarget = (!wantDrag && state.dizzyIntensity < 0.15)
       ? (pose === 'sleep' ? 1.0 : clamp((sleepVal - 0.55) / 0.35, 0, 1))
@@ -6415,26 +6415,9 @@
     state.lieIntensity = clamp(liV, 0, 1);
     state.lieIntensityVel = liVel;
 
-    if (pose === 'yawn') {
-      state.yawnAmount = lerpNum(state.yawnAmount || 0, 0.92, Math.min(1, dt * 8));
-    } else {
-      if (!wantDrag && state.dizzyIntensity < 0.15 && sleepVal > 0.28 && sleepVal < 0.65 && !state._yawnedThisNap) {
-        state._yawnTimer = 2.0;
-        state._yawnedThisNap = true;
-      }
-      if (sleepVal < 0.12) state._yawnedThisNap = false;
-      if ((state._yawnTimer || 0) > 0) {
-        state._yawnTimer = Math.max(0, state._yawnTimer - dt);
-        const elapsed = 2.0 - state._yawnTimer;
-        let yv = 0;
-        if (elapsed < 0.65) yv = smoothstep(0, 0.65, elapsed);
-        else if (elapsed < 1.55) yv = 1.0;
-        else yv = 1.0 - smoothstep(1.55, 2.0, elapsed);
-        state.yawnAmount = yv;
-      } else {
-        state.yawnAmount = lerpNum(state.yawnAmount || 0, 0, Math.min(1, dt * 10));
-      }
-    }
+    // The open-mouth yawn was retired (users found it off-putting); keep the field at rest.
+    state.yawnAmount = 0;
+    state._yawnTimer = 0;
 
     // 4-key tail typing + playful tail hover flick springs
     const tailTypeTarget = (!wantDrag && state.dizzyIntensity < 0.25 && state.lieIntensity < 0.35)
