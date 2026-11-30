@@ -1,0 +1,16 @@
+{
+  "formatVersion": 1,
+  "name": "多巴胺糖果 65%",
+  "author": "一路向北",
+  "colors": {
+    "mouseBody": "#3DD6D0",
+    "mouseBorder": "#A66CFF",
+    "wheel": "#FFD23F",
+    "base": "#A66CFF",
+    "deck": "#FFF8FC",
+    "key": "#FF4D8D",
+    "keyBorder": "#FF8AC2",
+    "accent": "#FFD23F",
+    "darkText": false
+  }
+}
