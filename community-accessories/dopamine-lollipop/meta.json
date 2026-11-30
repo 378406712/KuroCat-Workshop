@@ -1,0 +1,17 @@
+{
+  "title": "棒棒糖",
+  "author": "一路向北",
+  "authorUrl": "https://github.com/378406712",
+  "description": "粉白螺旋棒棒糖，甜甜的插在脑袋边。",
+  "tags": [
+    "多巴胺",
+    "棒棒糖",
+    "糖果"
+  ],
+  "createdAt": "2026-11-30",
+  "anchor": "headTop",
+  "offsetX": -50,
+  "offsetY": 6,
+  "scale": 0.8,
+  "rotation": 0
+}

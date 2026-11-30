@@ -1,0 +1,17 @@
+{
+  "title": "幸运星",
+  "author": "一路向北",
+  "authorUrl": "https://github.com/378406712",
+  "description": "一颗亮黄色幸运星陪在脑袋另一边。",
+  "tags": [
+    "多巴胺",
+    "星星",
+    "亮黄"
+  ],
+  "createdAt": "2026-11-30",
+  "anchor": "headTop",
+  "offsetX": 50,
+  "offsetY": 6,
+  "scale": 0.75,
+  "rotation": 0
+}
