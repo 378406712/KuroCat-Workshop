@@ -1,0 +1,16 @@
+{
+  "formatVersion": 1,
+  "name": "薄荷绿",
+  "author": "绿猪猪",
+  "colors": {
+    "mouseBody": "#E3C7FF",
+    "mouseBorder": "#FFB3E7",
+    "wheel": "#5046D2",
+    "base": "#A8FFE9",
+    "deck": "#C7FFF4",
+    "key": "#FFFFF0",
+    "keyBorder": "#B1D5FB",
+    "accent": "#AF7AFF",
+    "darkText": true
+  }
+}
