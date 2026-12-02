@@ -1,0 +1,17 @@
+{
+  "title": "爱心星光",
+  "author": "一路向北",
+  "authorUrl": "https://github.com/378406712",
+  "description": "头顶飘着小爱心和金色星光。",
+  "tags": [
+    "爱心",
+    "星光",
+    "闪闪"
+  ],
+  "createdAt": "2026-12-01",
+  "anchor": "headTop",
+  "offsetX": 0,
+  "offsetY": -40,
+  "scale": 0.7,
+  "rotation": 0
+}

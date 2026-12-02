@@ -1,0 +1,17 @@
+{
+  "title": "草莓牛奶",
+  "author": "一路向北",
+  "authorUrl": "https://github.com/378406712",
+  "description": "一瓶粉粉的草莓牛奶，瓶盖是草莓色。",
+  "tags": [
+    "草莓",
+    "牛奶",
+    "饮品"
+  ],
+  "createdAt": "2026-12-01",
+  "anchor": "headTop",
+  "offsetX": 52,
+  "offsetY": 10,
+  "scale": 0.55,
+  "rotation": 8
+}

@@ -1,0 +1,17 @@
+{
+  "title": "粉蝴蝶结",
+  "author": "一路向北",
+  "authorUrl": "https://github.com/378406712",
+  "description": "一个大号粉色蝴蝶结系在脑袋边。",
+  "tags": [
+    "蝴蝶结",
+    "粉色",
+    "可爱"
+  ],
+  "createdAt": "2026-12-01",
+  "anchor": "headTop",
+  "offsetX": 40,
+  "offsetY": -14,
+  "scale": 0.6,
+  "rotation": 14
+}

@@ -1,0 +1,17 @@
+{
+  "title": "爱心肉垫",
+  "author": "一路向北",
+  "authorUrl": "https://github.com/378406712",
+  "description": "粉色猫爪肉垫，掌心是一颗爱心。",
+  "tags": [
+    "肉垫",
+    "爱心",
+    "尾饰"
+  ],
+  "createdAt": "2026-12-01",
+  "anchor": "tailTip",
+  "offsetX": -2,
+  "offsetY": -2,
+  "scale": 0.7,
+  "rotation": -10
+}

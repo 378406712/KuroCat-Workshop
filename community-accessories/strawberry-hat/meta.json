@@ -1,0 +1,17 @@
+{
+  "title": "草莓帽",
+  "author": "一路向北",
+  "authorUrl": "https://github.com/378406712",
+  "description": "一颗饱满的小草莓坐在头顶，绿叶蒂头还翘着。",
+  "tags": [
+    "草莓",
+    "帽子",
+    "可爱"
+  ],
+  "createdAt": "2026-12-01",
+  "anchor": "headTop",
+  "offsetX": 0,
+  "offsetY": -16,
+  "scale": 0.82,
+  "rotation": 0
+}
