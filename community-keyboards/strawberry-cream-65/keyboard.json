@@ -1,0 +1,16 @@
+{
+  "formatVersion": 1,
+  "name": "草莓奶油 65%",
+  "author": "一路向北",
+  "colors": {
+    "mouseBody": "#FF9EB5",
+    "mouseBorder": "#C94F6D",
+    "wheel": "#FFE3B8",
+    "base": "#E85D75",
+    "deck": "#FFF6F0",
+    "key": "#FFC2D4",
+    "keyBorder": "#FF9EB5",
+    "accent": "#FF6F91",
+    "darkText": true
+  }
+}
