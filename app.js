@@ -2994,7 +2994,7 @@
       if (!isPluginHash(window.location.hash) && localStorage.getItem(CHANGELOG_SEEN_KEY) !== CHANGELOG_VERSION) {
         setTimeout(() => {
           if (isPluginHash(window.location.hash)) return;
-          if (document.querySelector('.modal-backdrop:not([hidden])')) return;
+          if (document.querySelector('.modal-backdrop:not([hidden])') || document.querySelector('dialog[open]')) return;
           const pv = document.getElementById('plugins-view');
           if (pv && !pv.hidden) return;
           openChangelog();
