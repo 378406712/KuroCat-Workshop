@@ -17,54 +17,49 @@
       position: fixed;
       inset: 14px;
       display: flex;
+      z-index: 10;
     }
-    .stage.top-center { align-items: flex-start; justify-content: center; }
     .stage.top-left { align-items: flex-start; justify-content: flex-start; }
+    .stage.top-center { align-items: flex-start; justify-content: center; }
     .stage.top-right { align-items: flex-start; justify-content: flex-end; }
     .stage.bottom-center { align-items: flex-end; justify-content: center; }
-
-    /* De-collide from top-left combo badge and top-right pomodoro widget across desktop 560px & narrow stages (R7-C) */
-    @media (max-width: 640px) {
-      .stage.top-center {
-        padding-top: 28px;
-        padding-left: 0;
-        justify-content: flex-start;
-      }
-    }
 
     .badge {
       position: relative;
       display: inline-flex;
       align-items: center;
-      gap: 8px;
-      padding: 6px 13px;
+      gap: 6px;
+      max-width: calc(100vw - 28px);
+      padding: 4.5px 10px 4.5px 7px;
       border-radius: 999px;
       background: rgba(255, 253, 249, 0.92);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
       border: 1px solid rgba(23, 25, 30, 0.12);
       color: #434956;
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 600;
-      box-shadow: 0 6px 18px rgba(23, 25, 30, 0.08);
-      transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: 0 6px 16px rgba(23, 25, 30, 0.08);
+      transition: opacity 0.24s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), background 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
       opacity: 1;
-      transform: scale(1);
+      transform: translateY(0) scale(1);
+      white-space: nowrap;
     }
-    @media (max-width: 520px) {
-      .badge {
-        padding: 4px 10px;
-        font-size: 11px;
-        gap: 6px;
-      }
+    .badge.ready-toast {
+      background: rgba(255, 253, 249, 0.90);
+      border-color: color-mix(in srgb, var(--shield) 28%, rgba(23, 25, 30, 0.12));
+      color: #363C47;
     }
     .badge.hidden {
       opacity: 0;
-      transform: scale(0.92) translateY(-4px);
+      transform: translateY(-5px) scale(0.94);
     }
     .badge.active {
+      padding: 4.5px 11px 4.5px 7px;
       background: var(--shield);
       border-color: rgba(255, 255, 255, 0.24);
       color: #FFFFFF;
-      box-shadow: 0 10px 26px color-mix(in srgb, var(--shield) 38%, transparent);
+      box-shadow: 0 8px 20px color-mix(in srgb, var(--shield) 38%, transparent);
     }
     .badge.active.ripple::after {
       content: "";
@@ -79,37 +74,51 @@
       0% { transform: scale(0.98); opacity: 0.65; }
       100% { transform: scale(1.12, 1.32); opacity: 0; }
     }
-    @media (prefers-reduced-motion: reduce) {
-      .badge.active.ripple::after { animation: none; }
-    }
     .icon {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 18px;
-      height: 18px;
+      width: 17px;
+      height: 17px;
       border-radius: 50%;
       background: rgba(23, 25, 30, 0.07);
-      font-size: 11px;
-    }
-    .badge.active .icon { background: rgba(255, 255, 255, 0.2); }
-    .sub-pill {
       font-size: 10.5px;
-      padding: 1px 7px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.18);
-      color: #FFFFFF;
-      display: none;
+      flex-shrink: 0;
     }
-    .badge.active .sub-pill { display: inline-block; }
+    .badge.active .icon { background: rgba(255, 255, 255, 0.22); }
+    .badge-text {
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    @media (max-width: 440px) {
+      .stage { inset: 10px; }
+      /* On narrow 360px stages, reserve a dedicated vertical band above bottom-center theater bubble (<=74px) & corner pills */
+      .stage.bottom-center { padding-bottom: 92px; }
+      .badge,
+      .badge.active {
+        padding: 4px 9px 4px 6px;
+        font-size: 10.5px;
+        gap: 5px;
+      }
+      .icon {
+        width: 15px;
+        height: 15px;
+        font-size: 9.5px;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .badge { transition: opacity 0.01ms !important; }
+      .badge.hidden { transform: none; }
+      .badge.active.ripple::after { animation: none; }
+    }
   </style>
 </head>
 <body>
-  <div class="stage top-center" id="stage">
-    <div class="badge" id="badge">
+  <div class="stage bottom-center" id="stage">
+    <div class="badge hidden" id="badge">
       <span class="icon" id="icon">🛡️</span>
-      <span id="text">密码框聚焦时小猫会自动捂眼</span>
-      <span class="sub-pill" id="sub-pill">已回避</span>
+      <span class="badge-text" id="text">隐私守护已就绪</span>
     </div>
   </div>
 
@@ -119,45 +128,51 @@
       let locale = 'zh';
       let cfg = {
         coverStyle: 'paws',
-        badgePosition: 'top-center',
+        badgePosition: 'bottom-center',
         badgeColor: '#1E5631',
-        hideWhenIdle: false,
+        hideWhenIdle: true,
         showShieldRipple: true
       };
       let passwordActive = false;
+      let readyToastActive = false;
+      let readyToastTimer = 0;
 
       const stage = document.getElementById('stage');
       const badge = document.getElementById('badge');
       const icon = document.getElementById('icon');
       const text = document.getElementById('text');
-      const subPill = document.getElementById('sub-pill');
 
       function isEn() { return locale === 'en'; }
 
+      function clearReadyToast() {
+        clearTimeout(readyToastTimer);
+        readyToastTimer = 0;
+        readyToastActive = false;
+      }
+
       function renderUiOnly() {
         document.documentElement.style.setProperty('--shield', cfg.badgeColor || '#1E5631');
-        stage.className = 'stage ' + (cfg.badgePosition || 'top-center');
+        stage.className = 'stage ' + (cfg.badgePosition || 'bottom-center');
+        const shouldHide = !passwordActive && Boolean(cfg.hideWhenIdle) && !readyToastActive;
         badge.classList.toggle('active', passwordActive);
         badge.classList.toggle('ripple', passwordActive && Boolean(cfg.showShieldRipple));
-        badge.classList.toggle('hidden', !passwordActive && Boolean(cfg.hideWhenIdle));
+        badge.classList.toggle('ready-toast', !passwordActive && readyToastActive);
+        badge.classList.toggle('hidden', shouldHide);
 
         if (passwordActive) {
           icon.textContent = '🙈';
           if (cfg.coverStyle === 'peek') {
-            text.textContent = isEn() ? 'Privacy Active · Shy Peek' : '隐私守护中 · 害羞偷瞄';
-            subPill.textContent = isEn() ? 'Shielded' : '已回避';
+            text.textContent = isEn() ? 'Shy Peek · Shielded' : '害羞偷瞄 · 隐私保护中';
           } else if (cfg.coverStyle === 'closedEyes') {
-            text.textContent = isEn() ? 'Privacy Active · Eyes Closed' : '隐私守护中 · 乖巧闭眼';
-            subPill.textContent = isEn() ? 'Shielded' : '已回避';
+            text.textContent = isEn() ? 'Eyes Closed · Shielded' : '乖巧闭眼 · 隐私保护中';
           } else {
-            text.textContent = isEn() ? 'Privacy Active · Paws Covered' : '隐私守护中 · 双爪捂眼';
-            subPill.textContent = isEn() ? 'No Peeking' : '绝不偷看';
+            text.textContent = isEn() ? 'Paws Covered · Shielded' : '双爪捂眼 · 隐私保护中';
           }
         } else {
           icon.textContent = '🛡️';
           text.textContent = isEn()
-            ? 'Privacy Ready'
-            : '隐私守护就绪';
+            ? 'Shield Ready'
+            : '隐私守护已就绪';
         }
       }
 
@@ -183,11 +198,21 @@
       api.onInit((ctx) => {
         locale = ctx.locale || 'zh';
         cfg = Object.assign({}, cfg, ctx.config || {});
+        if (Boolean(cfg.hideWhenIdle) && !passwordActive) {
+          readyToastActive = true;
+          clearTimeout(readyToastTimer);
+          readyToastTimer = setTimeout(() => {
+            readyToastActive = false;
+            readyToastTimer = 0;
+            renderUiOnly();
+          }, 2200);
+        }
         syncCatAndUi();
       });
 
       api.onConfigChange((next) => {
         cfg = Object.assign({}, cfg, next);
+        if (!cfg.hideWhenIdle) clearReadyToast();
         syncCatAndUi();
       });
 
@@ -198,6 +223,7 @@
 
       api.onEvent('passwordFocus', (ev) => {
         passwordActive = Boolean(ev && ev.active);
+        if (passwordActive) clearReadyToast();
         syncCatAndUi();
       });
     })();

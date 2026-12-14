@@ -3,6 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <style>
+    :root {
+      --combo-border: rgba(251, 191, 36, 0.58);
+      --combo-glow: rgba(245, 158, 11, 0.32);
+    }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
       width: 100%;
@@ -21,8 +25,8 @@
     }
     .combo-hud {
       position: fixed;
-      top: 16px;
-      left: 16px;
+      top: 14px;
+      left: 14px;
       display: flex;
       flex-direction: column;
       align-items: flex-start;
@@ -36,18 +40,45 @@
       transform: translateY(0) scale(1);
     }
     .combo-hud.pop {
-      transform: translateY(-2px) scale(1.07);
+      transform: translateY(-2px) scale(1.06);
+    }
+    .combo-hud.milestone {
+      transform: translateY(-3px) scale(1.11);
     }
     .combo-pill {
+      position: relative;
       display: inline-flex;
       align-items: baseline;
       gap: 6px;
-      padding: 6px 14px;
+      padding: 6px 13px;
       border-radius: 14px;
-      background: rgba(23, 25, 30, 0.86);
-      border: 1.5px solid rgba(251, 191, 36, 0.55);
+      background: rgba(23, 25, 30, 0.88);
+      border: 1.5px solid var(--combo-border);
       box-shadow: 0 10px 24px rgba(23, 25, 30, 0.20);
       color: #FFFFFF;
+      transition: box-shadow 0.22s ease, border-color 0.22s ease, background 0.22s ease;
+    }
+    .combo-pill.tier-1 {
+      box-shadow: 0 10px 24px rgba(23, 25, 30, 0.22), 0 0 14px var(--combo-glow);
+    }
+    .combo-pill.tier-2 {
+      box-shadow: 0 10px 26px rgba(23, 25, 30, 0.25), 0 0 22px var(--combo-glow), inset 0 0 10px var(--combo-glow);
+    }
+    .combo-pill.tier-3 {
+      box-shadow: 0 12px 28px rgba(23, 25, 30, 0.28), 0 0 28px var(--combo-glow), 0 0 0 1.5px var(--combo-border);
+    }
+    .combo-pill.milestone-flash::after {
+      content: "";
+      position: absolute;
+      inset: -3px;
+      border-radius: 17px;
+      border: 2px solid var(--combo-border);
+      opacity: 0;
+      animation: milestoneRing 420ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes milestoneRing {
+      0% { transform: scale(0.96); opacity: 0.9; }
+      100% { transform: scale(1.18, 1.32); opacity: 0; }
     }
     .combo-pill[hidden] { display: none; }
     .combo-num {
@@ -70,71 +101,93 @@
     .kpm-pill {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
-      padding: 3px 10px;
+      gap: 4px;
+      padding: 3px 9px;
       border-radius: 999px;
       background: rgba(255, 253, 249, 0.94);
       border: 1px solid rgba(23, 25, 30, 0.12);
       color: #434956;
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 700;
       font-variant-numeric: tabular-nums;
       box-shadow: 0 4px 12px rgba(23, 25, 30, 0.08);
     }
     .kpm-pill[hidden] { display: none; }
-    .idle-tip {
+    .mount-hint {
       position: fixed;
-      top: 10px;
-      left: 10px;
+      top: 14px;
+      left: 14px;
       padding: 4px 10px;
       border-radius: 999px;
       background: rgba(255, 253, 249, 0.90);
-      border: 1px solid rgba(23, 25, 30, 0.12);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(23, 25, 30, 0.11);
+      box-shadow: 0 4px 12px rgba(23, 25, 30, 0.07);
       color: #596070;
       font-size: 11px;
       font-weight: 600;
-      transition: opacity 0.22s ease;
+      opacity: 0;
+      transform: translateY(-4px);
+      transition: opacity 0.28s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
       white-space: nowrap;
     }
-    .idle-tip.hidden { opacity: 0; }
+    .mount-hint.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .combo-hud, .mount-hint { transition: opacity 0.01ms !important; }
+      .combo-hud.pop, .combo-hud.milestone { transform: none; }
+      .combo-pill.milestone-flash::after { animation: none; }
+    }
   </style>
 </head>
 <body>
   <canvas id="fx-canvas"></canvas>
-  <div class="idle-tip" id="idle-tip">✨ 敲键盘连击</div>
+  <div class="mount-hint" id="mount-hint">✨ 敲键盘触发连击</div>
   <div class="combo-hud" id="combo-hud">
     <div class="combo-pill" id="combo-pill">
       <span class="combo-num" id="combo-num">0</span>
       <span class="combo-tag" id="combo-tag">连击</span>
     </div>
-    <div class="kpm-pill" id="kpm-pill">⚡ <span id="kpm-val">0</span> <span id="kpm-unit">字/分</span></div>
+    <div class="kpm-pill" id="kpm-pill">⚡ <span id="kpm-val">0</span> <span id="kpm-unit">击/分</span></div>
   </div>
 
   <script>
     (function () {
       const api = window.KuroPlugin;
+      const MAX_PARTICLES = 64;
       const THEMES = {
         starlight: {
           colors: ['#FDE047', '#F59E0B', '#FFFBEB', '#FDBA74'],
           border: 'rgba(251, 191, 36, 0.65)',
+          borderStrong: 'rgba(251, 191, 36, 0.92)',
+          glow: 'rgba(245, 158, 11, 0.34)',
           grad: 'linear-gradient(135deg, #FEF08A 0%, #F59E0B 100%)',
           shape: 'star'
         },
         neon: {
           colors: ['#22D3EE', '#E879F9', '#38BDF8', '#A78BFA'],
           border: 'rgba(34, 211, 238, 0.68)',
+          borderStrong: 'rgba(103, 232, 249, 0.95)',
+          glow: 'rgba(34, 211, 238, 0.36)',
           grad: 'linear-gradient(135deg, #67E8F9 0%, #E879F9 100%)',
           shape: 'ring'
         },
         sakura: {
           colors: ['#FBCFE8', '#F472B6', '#FCE7F3', '#FDA4AF'],
-          border: 'rgba(244, 114, 182, 0.6)',
+          border: 'rgba(244, 114, 182, 0.62)',
+          borderStrong: 'rgba(244, 114, 182, 0.92)',
+          glow: 'rgba(236, 72, 153, 0.32)',
           grad: 'linear-gradient(135deg, #FBCFE8 0%, #EC4899 100%)',
           shape: 'petal'
         },
         ember: {
           colors: ['#FB923C', '#EF4444', '#FDE047', '#F97316'],
           border: 'rgba(249, 115, 22, 0.68)',
+          borderStrong: 'rgba(251, 146, 60, 0.95)',
+          glow: 'rgba(239, 68, 68, 0.36)',
           grad: 'linear-gradient(135deg, #FDE047 0%, #EF4444 100%)',
           shape: 'spark'
         }
@@ -159,15 +212,17 @@
       const kpmPill = document.getElementById('kpm-pill');
       const kpmVal = document.getElementById('kpm-val');
       const kpmUnit = document.getElementById('kpm-unit');
-      const idleTip = document.getElementById('idle-tip');
+      const mountHint = document.getElementById('mount-hint');
 
       const particles = [];
-      // Single authoritative combo clock owned by this plugin (no conflicting host timer!)
       let combo = 0;
       let kpm = 0;
       let lastBeatMs = 0;
       let expireTimer = 0;
       let popTimer = 0;
+      let milestoneTimer = 0;
+      let hintTimer = 0;
+      let hintVisible = false;
       let rafId = 0;
       let lastFrameMs = 0;
 
@@ -182,6 +237,25 @@
       window.addEventListener('resize', resize);
       resize();
 
+      function hideMountHint() {
+        clearTimeout(hintTimer);
+        hintTimer = 0;
+        hintVisible = false;
+        mountHint.classList.remove('visible');
+      }
+
+      function syncTierVisuals() {
+        const th = THEMES[cfg.theme] || THEMES.starlight;
+        const tier1 = combo >= 10 && combo < 30;
+        const tier2 = combo >= 30 && combo < 50;
+        const tier3 = combo >= 50;
+        comboPill.classList.toggle('tier-1', tier1);
+        comboPill.classList.toggle('tier-2', tier2);
+        comboPill.classList.toggle('tier-3', tier3);
+        document.documentElement.style.setProperty('--combo-border', (tier2 || tier3) ? th.borderStrong : th.border);
+        document.documentElement.style.setProperty('--combo-glow', th.glow);
+      }
+
       function syncHudVisibility() {
         const showC = Boolean(cfg.showComboCounter);
         const showK = Boolean(cfg.showKpm);
@@ -189,20 +263,20 @@
         kpmPill.hidden = !showK;
         const anyHud = showC || showK;
         hud.classList.toggle('visible', combo > 0 && anyHud);
-        idleTip.classList.toggle('hidden', combo > 0);
+        mountHint.classList.toggle('visible', hintVisible && combo === 0);
+        syncTierVisuals();
       }
 
       function applyThemeUi() {
         const th = THEMES[cfg.theme] || THEMES.starlight;
-        comboPill.style.borderColor = th.border;
         comboNum.style.background = th.grad;
         comboNum.style.webkitBackgroundClip = 'text';
         comboNum.style.backgroundClip = 'text';
         comboTag.textContent = isEn() ? 'COMBO' : '连击';
-        kpmUnit.textContent = isEn() ? 'KPM' : 'KPM';
-        idleTip.textContent = isEn()
+        kpmUnit.textContent = isEn() ? 'KPM' : '击/分';
+        mountHint.textContent = isEn()
           ? '✨ Type for Combos'
-          : '✨ 敲键盘连击';
+          : '✨ 敲键盘触发连击';
         syncHudVisibility();
       }
 
@@ -210,6 +284,8 @@
         combo = 0;
         clearTimeout(expireTimer);
         expireTimer = 0;
+        comboPill.classList.remove('milestone-flash');
+        hud.classList.remove('milestone');
         syncHudVisibility();
         api.setCatState({ mood: 'normal' });
       }
@@ -247,7 +323,7 @@
 
         for (let i = 0; i < count; i++) {
           const angle = -Math.PI * (0.15 + Math.random() * 0.7);
-          const speed = (110 + Math.random() * 230) * (0.85 + intensity * 0.4); // px/sec
+          const speed = (110 + Math.random() * 230) * (0.85 + intensity * 0.4);
           particles.push({
             x: originX + (Math.random() - 0.5) * 28,
             y: originY + (Math.random() - 0.5) * 12,
@@ -261,6 +337,10 @@
             color: th.colors[i % th.colors.length],
             shape: th.shape
           });
+        }
+        // Strict FIFO cap (max 64 active particles) to guarantee smooth frame budget
+        if (particles.length > MAX_PARTICLES) {
+          particles.splice(0, particles.length - MAX_PARTICLES);
         }
         ensureLoop();
       }
@@ -339,6 +419,10 @@
       api.onInit((ctxInfo) => {
         locale = ctxInfo.locale || 'zh';
         cfg = Object.assign({}, cfg, ctxInfo.config || {});
+        // Brief subtle mount hint (2.4s), then fade out to 0 clutter when idle
+        hintVisible = true;
+        clearTimeout(hintTimer);
+        hintTimer = setTimeout(hideMountHint, 2400);
         applyThemeUi();
       });
 
@@ -354,6 +438,7 @@
       });
 
       api.onEvent('typingBeat', (ev) => {
+        if (hintVisible) hideMountHint();
         const now = performance.now();
         const holdMs = Math.max(1500, Math.min(6000, (Number(cfg.comboTimeoutSec) || 3.0) * 1000));
         if (combo > 0 && now - lastBeatMs > holdMs) {
@@ -369,10 +454,25 @@
         comboNum.textContent = String(combo);
         kpmVal.textContent = String(kpm);
         syncHudVisibility();
+
+        const isMilestone = combo === 10 || combo === 30 || combo === 50 || (combo >= 100 && combo % 50 === 0);
         if (!reducedMotion && (cfg.showComboCounter || cfg.showKpm)) {
-          hud.classList.add('pop');
-          clearTimeout(popTimer);
-          popTimer = setTimeout(() => hud.classList.remove('pop'), 110);
+          if (isMilestone) {
+            hud.classList.remove('pop');
+            hud.classList.add('milestone');
+            comboPill.classList.remove('milestone-flash');
+            void comboPill.offsetWidth;
+            comboPill.classList.add('milestone-flash');
+            clearTimeout(milestoneTimer);
+            milestoneTimer = setTimeout(() => {
+              hud.classList.remove('milestone');
+              comboPill.classList.remove('milestone-flash');
+            }, 430);
+          } else {
+            hud.classList.add('pop');
+            clearTimeout(popTimer);
+            popTimer = setTimeout(() => hud.classList.remove('pop'), 110);
+          }
         }
         scheduleExpire();
         if (combo >= 15) {

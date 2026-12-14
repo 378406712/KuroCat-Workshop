@@ -16,62 +16,53 @@
       position: fixed;
       bottom: 12px;
       right: 12px;
-      transform: translateY(4px);
+      transform: translateY(4px) scale(0.96);
       display: inline-flex;
       align-items: center;
-      gap: 8px;
-      padding: 6px 12px;
+      gap: 6px;
+      padding: 4px 10px;
       border-radius: 999px;
-      background: rgba(255, 253, 249, 0.92);
-      border: 1px solid rgba(23, 25, 30, 0.12);
-      box-shadow: 0 6px 18px rgba(23, 25, 30, 0.09);
-      color: #434956;
-      font-size: 12px;
+      background: rgba(23, 25, 30, 0.80);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 4px 14px rgba(23, 25, 30, 0.14);
+      color: rgba(255, 252, 248, 0.94);
+      font-size: 11px;
       font-weight: 600;
       opacity: 0;
-      transition: opacity 0.2s ease, transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+      transition: opacity 0.2s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
       white-space: nowrap;
     }
+    /* Keep the active indicator itself translucent so it never obscures content underneath */
     .hud.visible {
-      opacity: 1;
-      transform: translateY(0);
-    }
-    .hud.ghosting {
-      background: rgba(23, 25, 30, 0.86);
-      border-color: rgba(255, 255, 255, 0.18);
-      color: #FFFCF8;
-    }
-    .meter {
-      display: inline-flex;
-      align-items: center;
-      font-variant-numeric: tabular-nums;
-      font-size: 11px;
-      padding: 1px 7px;
-      border-radius: 999px;
-      background: rgba(180, 83, 9, 0.14);
-      color: #92400E;
-    }
-    .hud.ghosting .meter {
-      background: rgba(254, 243, 199, 0.2);
-      color: #FDE68A;
+      opacity: 0.72;
+      transform: translateY(0) scale(1);
     }
     .dot {
-      width: 7px;
-      height: 7px;
+      width: 6px;
+      height: 6px;
       border-radius: 50%;
-      background: #9CA3AF;
-    }
-    .hud.ghosting .dot {
       background: #F59E0B;
-      box-shadow: 0 0 8px rgba(245, 158, 11, 0.8);
+      box-shadow: 0 0 6px rgba(245, 158, 11, 0.75);
+      flex-shrink: 0;
+    }
+    .meter {
+      font-variant-numeric: tabular-nums;
+      color: #FDE68A;
+      font-weight: 700;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .hud { transition: opacity 0.01ms !important; }
+      .hud:not(.visible) { transform: none; }
     }
   </style>
 </head>
 <body>
-  <div class="hud visible" id="hud">
+  <div class="hud" id="hud">
     <span class="dot"></span>
-    <span id="label">靠近时淡出</span>
-    <span class="meter" id="meter">100%</span>
+    <span id="label">半透明</span>
+    <span class="meter" id="meter">30%</span>
   </div>
 
   <script>
@@ -97,15 +88,11 @@
       function isEn() { return locale === 'en'; }
 
       function renderHud() {
-        const opacity = activeGhost ? Number(cfg.hoverOpacity) : 1.0;
-        hud.classList.toggle('visible', Boolean(cfg.showIndicator));
-        hud.classList.toggle('ghosting', activeGhost);
-        meter.textContent = Math.round(opacity * 100) + '%';
-        if (activeGhost) {
-          label.textContent = isEn() ? 'Faded out' : '半透明躲避中';
-        } else {
-          label.textContent = isEn() ? 'Hover Fade' : '悬停淡出';
-        }
+        const pct = Math.round(Math.max(0.15, Math.min(0.85, Number(cfg.hoverOpacity) || 0.30)) * 100);
+        // Zero clutter at rest: only fade in the subtle translucent pill while actively ghosting
+        hud.classList.toggle('visible', activeGhost && Boolean(cfg.showIndicator));
+        label.textContent = isEn() ? 'Ghost' : '半透明';
+        meter.textContent = pct + '%';
       }
 
       function applyState(ghost) {

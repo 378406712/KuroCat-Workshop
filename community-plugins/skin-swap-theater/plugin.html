@@ -12,53 +12,117 @@
       font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Segoe UI", sans-serif;
       pointer-events: none;
     }
+
+    /* Rich velvet theater curtains with vertical folds & warm gold braided trim */
     .curtain-left, .curtain-right {
       position: fixed;
       top: 0;
       bottom: 0;
       width: 52%;
-      background: linear-gradient(135deg, #2B1F19 0%, #4A2B1D 100%);
+      background:
+        linear-gradient(180deg, rgba(16, 4, 8, 0.36) 0%, transparent 22%, rgba(16, 4, 8, 0.42) 100%),
+        repeating-linear-gradient(
+          90deg,
+          #4E1423 0px,
+          #6D1D30 14px,
+          #3A0E19 28px,
+          #5C1728 42px
+        );
       opacity: 0;
-      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
       z-index: 20;
     }
-    .curtain-left { left: 0; transform: translateX(-105%); border-right: 2px solid #F59E0B; }
-    .curtain-right { right: 0; transform: translateX(105%); border-left: 2px solid #F59E0B; }
-    .curtain-closed .curtain-left { transform: translateX(0); opacity: 0.94; }
-    .curtain-closed .curtain-right { transform: translateX(0); opacity: 0.94; }
+    .curtain-left {
+      left: 0;
+      transform: translateX(-106%);
+      border-right: 3px solid #E5B454;
+      box-shadow: inset -10px 0 18px rgba(16, 4, 8, 0.42), 2px 0 16px rgba(229, 180, 84, 0.32);
+    }
+    .curtain-right {
+      right: 0;
+      transform: translateX(106%);
+      border-left: 3px solid #E5B454;
+      box-shadow: inset 10px 0 18px rgba(16, 4, 8, 0.42), -2px 0 16px rgba(229, 180, 84, 0.32);
+    }
+    .curtain-closed .curtain-left,
+    .curtain-closed .curtain-right {
+      transform: translateX(0);
+      opacity: 0.96;
+    }
 
-    .sparkle-flash {
+    /* Sparkle radial glow + crisp multi-sparkle burst */
+    .sparkle-layer {
       position: fixed;
       inset: 0;
-      background: radial-gradient(circle at 50% 45%, rgba(254, 240, 138, 0.46), transparent 62%);
-      opacity: 0;
-      transition: opacity 0.28s ease;
+      pointer-events: none;
       z-index: 15;
     }
-    .sparkle-flash.active { opacity: 1; }
+    .sparkle-flash {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 48%, rgba(254, 240, 138, 0.48), rgba(251, 191, 36, 0.14) 38%, transparent 66%);
+      opacity: 0;
+      transition: opacity 0.28s ease;
+    }
+    .sparkle-layer.active .sparkle-flash { opacity: 1; }
 
+    .spark {
+      position: absolute;
+      top: 48%;
+      left: 50%;
+      width: var(--sz, 16px);
+      height: var(--sz, 16px);
+      margin-left: calc(var(--sz, 16px) / -2);
+      margin-top: calc(var(--sz, 16px) / -2);
+      opacity: 0;
+      transform: translate(0, 0) scale(0.2) rotate(0deg);
+    }
+    .sparkle-layer.active .spark {
+      animation: sparkBurst 480ms cubic-bezier(0.22, 1, 0.36, 1) var(--delay, 0ms) forwards;
+    }
+    @keyframes sparkBurst {
+      0% {
+        opacity: 0;
+        transform: translate(0, 0) scale(0.2) rotate(0deg);
+      }
+      35% {
+        opacity: 1;
+        transform: translate(calc(var(--tx) * 0.65), calc(var(--ty) * 0.65)) scale(1.12) rotate(35deg);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(var(--tx), var(--ty)) scale(0.35) rotate(85deg);
+      }
+    }
+
+    /* Speech bubble: top-nudged-left on >=481px WebViewer stages (clears both top-left Combo & top-right Pomodoro);
+       bottom-center with upward pointer on <=480px desktop stages (clears top-right Pomodoro cleanly on 360x320!) */
     .bubble-wrap {
       position: fixed;
-      top: 80px;
-      left: 14px;
-      max-width: 224px;
+      top: 12px;
+      left: calc(50% - 66px);
+      width: max-content;
+      max-width: 190px;
       opacity: 0;
-      transform: translateY(8px) scale(0.95);
+      transform: translateX(-50%) translateY(-6px) scale(0.95);
       transition: opacity 0.22s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
       z-index: 10;
     }
     .bubble-wrap.visible {
       opacity: 1;
-      transform: translateY(0) scale(1);
+      transform: translateX(-50%) translateY(0) scale(1);
     }
     .bubble {
       position: relative;
-      padding: 10px 14px;
-      border-radius: 14px;
+      padding: 7px 11px;
+      border-radius: 12px;
       border: 1.5px solid #D9C4A7;
       background: rgba(255, 252, 246, 0.96);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
       color: #2A211B;
-      box-shadow: 0 10px 26px rgba(23, 25, 30, 0.14);
+      box-shadow: 0 10px 24px rgba(23, 25, 30, 0.13);
+      text-align: center;
     }
     .bubble.theme-dark {
       background: rgba(20, 22, 28, 0.92);
@@ -73,40 +137,95 @@
     .bubble::after {
       content: "";
       position: absolute;
-      bottom: -7px;
-      left: 34px;
-      width: 12px;
-      height: 12px;
+      bottom: -6px;
+      left: 72%;
+      width: 10px;
+      height: 10px;
       background: inherit;
       border-right: inherit;
       border-bottom: inherit;
-      transform: rotate(45deg);
+      transform: translateX(-50%) rotate(45deg);
     }
     .bubble-kicker {
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 700;
       letter-spacing: 0.03em;
       color: #B45309;
-      margin-bottom: 3px;
+      margin-bottom: 2px;
     }
     .bubble.theme-dark .bubble-kicker { color: #FBBF24; }
     .bubble.theme-candy .bubble-kicker { color: #E11D48; }
     .bubble-line {
-      font-size: 12.5px;
+      font-size: 11.5px;
       font-weight: 600;
-      line-height: 1.45;
+      line-height: 1.4;
+    }
+
+    @media (max-width: 480px) {
+      .bubble-wrap {
+        top: auto;
+        bottom: 8px;
+        left: 50%;
+        max-width: min(244px, calc(100vw - 24px));
+        transform: translateX(-50%) translateY(6px) scale(0.95);
+      }
+      .bubble-wrap.visible {
+        transform: translateX(-50%) translateY(0) scale(1);
+      }
+      .bubble {
+        padding: 7px 11px;
+      }
+      .bubble::after {
+        bottom: auto;
+        top: -6px;
+        left: 50%;
+        border-right: none;
+        border-bottom: none;
+        border-left: inherit;
+        border-top: inherit;
+      }
+      .bubble-kicker {
+        font-size: 10px;
+      }
+      .bubble-line {
+        font-size: 11.5px;
+        line-height: 1.32;
+      }
+    }
+    @media (max-width: 400px) {
+      .bubble-wrap { bottom: 8px; }
+      .bubble { padding: 6px 10px; }
+      .bubble-kicker { font-size: 10px; }
+      .bubble-line { font-size: 11px; line-height: 1.32; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .curtain-left, .curtain-right, .sparkle-flash, .bubble-wrap {
+        transition: opacity 0.01ms !important;
+      }
+      .bubble-wrap { transform: translateX(-50%) !important; }
+      .sparkle-layer.active .spark { animation: none; opacity: 0; }
     }
   </style>
 </head>
 <body>
   <div class="curtain-left"></div>
   <div class="curtain-right"></div>
-  <div class="sparkle-flash" id="sparkle-flash"></div>
+
+  <div class="sparkle-layer" id="sparkle-layer" aria-hidden="true">
+    <div class="sparkle-flash"></div>
+    <svg class="spark" style="--tx:-76px;--ty:-54px;--sz:18px;--delay:0ms" viewBox="0 0 24 24"><path d="M12 1L14.8 9.2L23 12L14.8 14.8L12 23L9.2 14.8L1 12L9.2 9.2Z" fill="#FDE047"/></svg>
+    <svg class="spark" style="--tx:82px;--ty:-48px;--sz:15px;--delay:25ms" viewBox="0 0 24 24"><path d="M12 1L14.8 9.2L23 12L14.8 14.8L12 23L9.2 14.8L1 12L9.2 9.2Z" fill="#FEF08A"/></svg>
+    <svg class="spark" style="--tx:-94px;--ty:18px;--sz:13px;--delay:40ms" viewBox="0 0 24 24"><path d="M12 1L14.8 9.2L23 12L14.8 14.8L12 23L9.2 14.8L1 12L9.2 9.2Z" fill="#F59E0B"/></svg>
+    <svg class="spark" style="--tx:92px;--ty:24px;--sz:17px;--delay:15ms" viewBox="0 0 24 24"><path d="M12 1L14.8 9.2L23 12L14.8 14.8L12 23L9.2 14.8L1 12L9.2 9.2Z" fill="#FDE047"/></svg>
+    <svg class="spark" style="--tx:0px;--ty:-82px;--sz:16px;--delay:30ms" viewBox="0 0 24 24"><path d="M12 1L14.8 9.2L23 12L14.8 14.8L12 23L9.2 14.8L1 12L9.2 9.2Z" fill="#FFFBEB"/></svg>
+    <svg class="spark" style="--tx:-48px;--ty:64px;--sz:14px;--delay:50ms" viewBox="0 0 24 24"><path d="M12 1L14.8 9.2L23 12L14.8 14.8L12 23L9.2 14.8L1 12L9.2 9.2Z" fill="#FDBA74"/></svg>
+    <svg class="spark" style="--tx:54px;--ty:62px;--sz:13px;--delay:35ms" viewBox="0 0 24 24"><path d="M12 1L14.8 9.2L23 12L14.8 14.8L12 23L9.2 14.8L1 12L9.2 9.2Z" fill="#FEF08A"/></svg>
+  </div>
 
   <div class="bubble-wrap" id="bubble-wrap">
     <div class="bubble theme-warm" id="bubble">
       <div class="bubble-kicker" id="bubble-kicker">🎭 换肤小剧场</div>
-      <div class="bubble-line" id="bubble-line">点击左上角猫咪皮肤，欣赏换肤交班演出吧～</div>
+      <div class="bubble-line" id="bubble-line">换肤小剧场已就绪 · 切换皮肤即触发交班演出</div>
     </div>
   </div>
 
@@ -132,7 +251,7 @@
         transitionStyle: 'curtain',
         bubbleTheme: 'warm',
         durationSec: 4.0,
-        showOpeningCue: true
+        showOpeningCue: false
       };
       let cueId = 0;
       let isOpeningCueShowing = false;
@@ -143,7 +262,7 @@
       const bubble = document.getElementById('bubble');
       const kicker = document.getElementById('bubble-kicker');
       const line = document.getElementById('bubble-line');
-      const flash = document.getElementById('sparkle-flash');
+      const sparkleLayer = document.getElementById('sparkle-layer');
 
       function isEn() { return locale === 'en'; }
 
@@ -170,10 +289,10 @@
       }
 
       function renderOpeningText() {
-        kicker.textContent = isEn() ? '🎭 Shift Theater Ready' : '🎭 换肤小剧场就绪';
+        kicker.textContent = isEn() ? '🎭 Shift Theater' : '🎭 换肤小剧场';
         line.textContent = isEn()
-          ? 'Pick another cat skin at top-left to watch the handover!'
-          : '点击左上角切换猫咪皮肤，欣赏不同风格的交班转场吧～';
+          ? 'Shift Theater ready — swap cat skins to trigger handover!'
+          : '换肤小剧场已就绪 · 切换皮肤即触发交班演出';
       }
 
       function renderSwapText(ev) {
@@ -204,35 +323,34 @@
         const myCue = cueId;
         clearAllTimers();
         document.body.classList.remove('curtain-closed');
-        flash.classList.remove('active');
+        sparkleLayer.classList.remove('active');
         lastSwapEvent = ev;
 
         const style = cfg.transitionStyle || 'curtain';
         const requestId = ev && ev.swapRequestId;
 
         if (style === 'curtain' && !reducedMotion) {
-          // Close curtain first, commit new skin at midpoint, then reveal!
           document.body.classList.add('curtain-closed');
           scheduleTimer(myCue, () => {
             if (requestId) api.sendCommand('commitSkinSwap', { swapRequestId: requestId });
             api.setCatState({ skinSwapAnim: 'curtain', mood: 'happy' });
             renderSwapText(ev);
             showCue(myCue, false);
-          }, 240);
+          }, 250);
           scheduleTimer(myCue, () => {
             document.body.classList.remove('curtain-closed');
-          }, 340);
+          }, 360);
         } else if (style === 'sparkle') {
           if (requestId) api.sendCommand('commitSkinSwap', { swapRequestId: requestId });
           if (!reducedMotion) {
-            flash.classList.add('active');
-            scheduleTimer(myCue, () => flash.classList.remove('active'), 320);
+            void sparkleLayer.offsetWidth;
+            sparkleLayer.classList.add('active');
+            scheduleTimer(myCue, () => sparkleLayer.classList.remove('active'), 520);
           }
           api.setCatState({ skinSwapAnim: 'sparkle', mood: 'happy' });
           renderSwapText(ev);
           showCue(myCue, false);
         } else {
-          // 'pop': bounce only, zero flash!
           if (requestId) api.sendCommand('commitSkinSwap', { swapRequestId: requestId });
           api.setCatState({ skinSwapAnim: 'pop', mood: 'happy', bounce: true });
           renderSwapText(ev);

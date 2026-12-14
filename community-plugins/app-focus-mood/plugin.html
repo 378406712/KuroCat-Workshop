@@ -3,42 +3,125 @@
 <head>
   <meta charset="UTF-8" />
   <style>
+    :root { --cat-dot: #94A3B8; }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
       width: 100%;
       height: 100%;
+      overflow: hidden;
       background: transparent;
       font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Segoe UI", sans-serif;
       pointer-events: none;
     }
     .pill {
       position: fixed;
-      top: 14px;
-      left: 14px;
-      padding: 6px 12px;
+      bottom: 12px;
+      right: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      max-width: calc(100vw - 24px);
+      padding: 5px 11px;
       border-radius: 999px;
-      background: rgba(23, 25, 30, 0.84);
+      background: rgba(23, 25, 30, 0.86);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 8px 20px rgba(23, 25, 30, 0.18);
       color: #FFFCF8;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 600;
       opacity: 0;
-      transition: opacity 0.2s ease;
+      transform: translateY(6px) scale(0.96);
+      transition: opacity 0.22s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+      white-space: nowrap;
     }
-    .pill.show { opacity: 1; }
+    .pill.show {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+    .cat-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--cat-dot);
+      box-shadow: 0 0 8px var(--cat-dot);
+      flex-shrink: 0;
+    }
+    .app-name {
+      max-width: 120px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: #FFFFFF;
+    }
+    .sep {
+      opacity: 0.38;
+      font-weight: 400;
+    }
+    .mood-label {
+      color: rgba(255, 252, 248, 0.78);
+      font-size: 11px;
+      font-weight: 500;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .pill { transition: opacity 0.01ms !important; }
+      .pill:not(.show) { transform: none; }
+    }
   </style>
 </head>
 <body>
-  <div class="pill" id="pill">Desktop App Mood</div>
+  <div class="pill" id="pill">
+    <span class="cat-dot" id="cat-dot"></span>
+    <span class="app-name" id="app-name">Desktop</span>
+    <span class="sep" aria-hidden="true">·</span>
+    <span class="mood-label" id="mood-label">陪伴中</span>
+  </div>
   <script>
     (function () {
       const api = window.KuroPlugin;
+      const CATEGORIES = {
+        code: { color: '#3B82F6', mood: 'focused', zh: '专注编码', en: 'Coding Focus' },
+        design: { color: '#8B5CF6', mood: 'happy', zh: '灵感创作', en: 'Creative Flow' },
+        music: { color: '#F59E0B', mood: 'excited', zh: '节拍陪伴', en: 'Music Rhythm' },
+        browser: { color: '#14B8A6', mood: 'normal', zh: '浏览探索', en: 'Browsing' },
+        other: { color: '#94A3B8', mood: 'normal', zh: '陪伴中', en: 'Companion' }
+      };
+
       const pill = document.getElementById('pill');
+      const appNameEl = document.getElementById('app-name');
+      const moodLabelEl = document.getElementById('mood-label');
+      let locale = 'zh';
+      let lastCategory = 'other';
       let hideTimer = 0;
+
+      function isEn() { return locale === 'en'; }
+
+      function renderMoodMeta(category) {
+        const meta = CATEGORIES[category] || CATEGORIES.other;
+        document.documentElement.style.setProperty('--cat-dot', meta.color);
+        moodLabelEl.textContent = isEn() ? meta.en : meta.zh;
+        return meta;
+      }
+
+      api.onInit((ctx) => {
+        locale = ctx.locale || 'zh';
+        renderMoodMeta(lastCategory);
+      });
+
+      api.onLocaleChange((nextLocale) => {
+        locale = nextLocale === 'en' ? 'en' : 'zh';
+        renderMoodMeta(lastCategory);
+      });
+
       api.onEvent('appFocus', (ev) => {
         if (!ev || !ev.appName) return;
-        const mood = ev.category === 'design' ? 'happy' : 'focused';
-        api.setCatState({ mood });
-        pill.textContent = String(ev.appName).slice(0, 32);
+        const cat = (ev.category && Object.prototype.hasOwnProperty.call(CATEGORIES, ev.category))
+          ? ev.category
+          : 'other';
+        lastCategory = cat;
+        const meta = renderMoodMeta(cat);
+        api.setCatState({ mood: meta.mood });
+        appNameEl.textContent = String(ev.appName).trim().slice(0, 32);
         pill.classList.add('show');
         clearTimeout(hideTimer);
         hideTimer = setTimeout(() => pill.classList.remove('show'), 2200);

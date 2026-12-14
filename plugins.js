@@ -1372,18 +1372,50 @@
     inputsRow.appendChild(rangeHint);
     wrap.appendChild(inputsRow);
 
-    const commitDuration = () => {
+    let liveInputTimer = 0;
+
+    const commitDuration = (normalizeInputs) => {
+      clearTimeout(liveInputTimer);
       const rawH = Math.max(0, Math.min(maxH, Math.floor(Number(hInput.value) || 0)));
       const rawM = Math.max(0, Math.min(59, Math.floor(Number(mInput.value) || 0)));
       const total = Math.max(minVal, Math.min(maxVal, rawH * 60 + rawM));
-      hInput.value = String(Math.floor(total / 60));
-      mInput.value = String(total % 60);
+      if (normalizeInputs) {
+        hInput.value = String(Math.floor(total / 60));
+        mInput.value = String(total % 60);
+      }
       valBadge.textContent = formatDurationLabel(total);
       if (Viewer) Viewer.updatePluginConfig(slug, { [item.key]: total }, 'host');
     };
 
-    hInput.addEventListener('change', commitDuration);
-    mInput.addEventListener('change', commitDuration);
+    const scheduleLiveDuration = () => {
+      clearTimeout(liveInputTimer);
+      liveInputTimer = setTimeout(() => {
+        const hRaw = hInput.value.trim();
+        const mRaw = mInput.value.trim();
+        if (!/^\d+$/.test(hRaw) || !/^\d+$/.test(mRaw)) return;
+        const hNum = Number(hRaw);
+        const mNum = Number(mRaw);
+        if (!Number.isFinite(hNum) || !Number.isFinite(mNum) || hNum < 0 || mNum < 0) return;
+        if (hNum === 0 && mNum === 0) return;
+        commitDuration(false);
+      }, 160);
+    };
+
+    const normalizeOnBlur = () => {
+      clearTimeout(liveInputTimer);
+      const hRaw = hInput.value.trim();
+      const mRaw = mInput.value.trim();
+      if (!/^\d+$/.test(hRaw) || !/^\d+$/.test(mRaw) || (Number(hRaw) === 0 && Number(mRaw) === 0)) {
+        commitDuration(true);
+      }
+    };
+
+    hInput.addEventListener('input', scheduleLiveDuration);
+    mInput.addEventListener('input', scheduleLiveDuration);
+    hInput.addEventListener('change', () => commitDuration(true));
+    mInput.addEventListener('change', () => commitDuration(true));
+    hInput.addEventListener('blur', normalizeOnBlur);
+    mInput.addEventListener('blur', normalizeOnBlur);
 
     if (Array.isArray(item.presets) && item.presets.length) {
       const presetRow = document.createElement('div');

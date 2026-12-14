@@ -1,6 +1,6 @@
 {
   "formatVersion": 1,
-  "generatedAt": "2026-12-12T09:43:52.939Z",
+  "generatedAt": "2026-12-14T02:32:45.939Z",
   "count": 7,
   "plugins": [
     {
@@ -8,12 +8,12 @@
       "id": "app-focus-mood",
       "name": "前台应用自动换装（桌面端）",
       "nameEn": "App-Aware Auto Skin (Desktop)",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "author": "KuroCat 社区",
       "authorUrl": "https://github.com/chanke17/KuroCat-Workshop",
       "category": "productivity",
-      "description": "桌面端专属示例：根据你当前正在使用的桌面软件（如编辑器、画图或音乐）自动呼应小猫氛围，桌面支持准备中。",
-      "descriptionEn": "Desktop-only preview example: adapts KuroCat's mood and look to the desktop app you are currently using. Desktop loader support is in progress.",
+      "description": "桌面端专属示例：根据当前前台应用（编程、设计、音乐、浏览等）自动呼应小猫状态并轻提示氛围，桌面支持准备中。",
+      "descriptionEn": "Desktop-only preview example: adapts KuroCat's mood and subtle status pill to your active desktop app (coding, design, music, browsing). Desktop loader support is in progress.",
       "tags": [
         "仅桌面端",
         "应用联动",
@@ -45,14 +45,14 @@
       "manifestPath": "./community-plugins/app-focus-mood/manifest.json",
       "entryPath": "./community-plugins/app-focus-mood/plugin.html",
       "previewPath": null,
-      "sizeBytes": 2802
+      "sizeBytes": 5631
     },
     {
       "slug": "caps-lock-indicator",
       "id": "caps-lock-indicator",
       "name": "大小写锁定极简徽章",
       "nameEn": "CapsLock Status Indicator",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "author": "KuroCat 社区",
       "authorUrl": "https://github.com/chanke17/KuroCat-Workshop",
       "category": "productivity",
@@ -77,7 +77,7 @@
         "position": "bottom-left",
         "accentColor": "#D97706",
         "scale": 1,
-        "showWhenOff": true
+        "showWhenOff": false
       },
       "settingsSchema": [
         {
@@ -168,14 +168,14 @@
       "manifestPath": "./community-plugins/caps-lock-indicator/manifest.json",
       "entryPath": "./community-plugins/caps-lock-indicator/plugin.html",
       "previewPath": null,
-      "sizeBytes": 9095
+      "sizeBytes": 10640
     },
     {
       "slug": "hover-transparent",
       "id": "hover-transparent",
       "name": "悬停半透明躲避",
       "nameEn": "Hover Ghost Transparency",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "author": "KuroCat 社区",
       "authorUrl": "https://github.com/chanke17/KuroCat-Workshop",
       "category": "visual",
@@ -246,8 +246,8 @@
         {
           "key": "showIndicator",
           "type": "boolean",
-          "label": "显示半透明状态胶囊",
-          "labelEn": "Show Status Pill",
+          "label": "半透明时显示状态胶囊",
+          "labelEn": "Show Pill While Fading",
           "group": "appearance"
         }
       ],
@@ -260,14 +260,14 @@
       "manifestPath": "./community-plugins/hover-transparent/manifest.json",
       "entryPath": "./community-plugins/hover-transparent/plugin.html",
       "previewPath": null,
-      "sizeBytes": 6708
+      "sizeBytes": 6559
     },
     {
       "slug": "paw-cover-privacy",
       "id": "paw-cover-privacy",
       "name": "密码捂眼隐私守护",
       "nameEn": "Paw-Cover Privacy Shield",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "author": "KuroCat 社区",
       "authorUrl": "https://github.com/chanke17/KuroCat-Workshop",
       "category": "privacy",
@@ -290,9 +290,9 @@
       ],
       "defaultConfig": {
         "coverStyle": "paws",
-        "badgePosition": "top-center",
+        "badgePosition": "bottom-center",
         "badgeColor": "#1E5631",
-        "hideWhenIdle": false,
+        "hideWhenIdle": true,
         "showShieldRipple": true
       },
       "settingsSchema": [
@@ -380,14 +380,14 @@
       "manifestPath": "./community-plugins/paw-cover-privacy/manifest.json",
       "entryPath": "./community-plugins/paw-cover-privacy/plugin.html",
       "previewPath": null,
-      "sizeBytes": 9018
+      "sizeBytes": 9980
     },
     {
       "slug": "pomodoro-timer",
       "id": "pomodoro-timer",
       "name": "番茄专注钟 · 倒计时",
       "nameEn": "Pomodoro & Focus Timer",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "author": "KuroCat 社区",
       "authorUrl": "https://github.com/chanke17/KuroCat-Workshop",
       "category": "productivity",
@@ -581,14 +581,14 @@
       "manifestPath": "./community-plugins/pomodoro-timer/manifest.json",
       "entryPath": "./community-plugins/pomodoro-timer/plugin.html",
       "previewPath": null,
-      "sizeBytes": 21234
+      "sizeBytes": 41988
     },
     {
       "slug": "skin-swap-theater",
       "id": "skin-swap-theater",
       "name": "换肤交班小剧场",
       "nameEn": "Skin-Swap Shift Theater",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "author": "KuroCat 社区",
       "authorUrl": "https://github.com/chanke17/KuroCat-Workshop",
       "category": "stream",
@@ -613,7 +613,7 @@
         "transitionStyle": "curtain",
         "bubbleTheme": "warm",
         "durationSec": 4,
-        "showOpeningCue": true
+        "showOpeningCue": false
       },
       "settingsSchema": [
         {
@@ -692,14 +692,14 @@
       "manifestPath": "./community-plugins/skin-swap-theater/manifest.json",
       "entryPath": "./community-plugins/skin-swap-theater/plugin.html",
       "previewPath": null,
-      "sizeBytes": 11834
+      "sizeBytes": 16361
     },
     {
       "slug": "typing-combo-fx",
       "id": "typing-combo-fx",
       "name": "连击计数与星光粒子",
       "nameEn": "Typing Combo & Spark FX",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "author": "KuroCat 社区",
       "authorUrl": "https://github.com/chanke17/KuroCat-Workshop",
       "category": "fx",
@@ -804,7 +804,7 @@
       "manifestPath": "./community-plugins/typing-combo-fx/manifest.json",
       "entryPath": "./community-plugins/typing-combo-fx/plugin.html",
       "previewPath": null,
-      "sizeBytes": 15133
+      "sizeBytes": 19162
     }
   ]
 }

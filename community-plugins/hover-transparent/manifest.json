@@ -3,7 +3,7 @@
   "id": "hover-transparent",
   "name": "悬停半透明躲避",
   "nameEn": "Hover Ghost Transparency",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "author": "KuroCat 社区",
   "authorUrl": "https://github.com/chanke17/KuroCat-Workshop",
   "category": "visual",
@@ -66,8 +66,8 @@
     {
       "key": "showIndicator",
       "type": "boolean",
-      "label": "显示半透明状态胶囊",
-      "labelEn": "Show Status Pill",
+      "label": "半透明时显示状态胶囊",
+      "labelEn": "Show Pill While Fading",
       "group": "appearance"
     }
   ],

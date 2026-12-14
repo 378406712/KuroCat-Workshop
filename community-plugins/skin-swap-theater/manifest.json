@@ -3,7 +3,7 @@
   "id": "skin-swap-theater",
   "name": "换肤交班小剧场",
   "nameEn": "Skin-Swap Shift Theater",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "author": "KuroCat 社区",
   "authorUrl": "https://github.com/chanke17/KuroCat-Workshop",
   "category": "stream",
@@ -20,7 +20,7 @@
     "transitionStyle": "curtain",
     "bubbleTheme": "warm",
     "durationSec": 4.0,
-    "showOpeningCue": true
+    "showOpeningCue": false
   },
   "settingsSchema": [
     {

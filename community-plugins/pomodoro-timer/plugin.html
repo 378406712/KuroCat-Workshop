@@ -20,7 +20,7 @@
     .wrap {
       width: 100%;
       height: 100%;
-      padding: 6px;
+      padding: 12px;
       display: flex;
       align-items: flex-start;
       justify-content: flex-end;
@@ -38,20 +38,24 @@
       border: 1px solid rgba(23, 25, 30, 0.12);
       border-radius: 15px;
       padding: 11px 12px;
-      box-shadow: 0 10px 28px rgba(23, 25, 30, 0.12);
+      box-shadow: 0 5px 14px rgba(23, 25, 30, 0.11);
       color: var(--ink);
       display: flex;
       flex-direction: column;
       gap: 9px;
-      transition: box-shadow 0.2s ease, width 0.18s ease;
+      transition: box-shadow 0.2s ease, width 0.18s cubic-bezier(0.22, 1, 0.36, 1);
     }
     .card.beat {
-      box-shadow: 0 10px 28px rgba(23, 25, 30, 0.13), 0 0 0 2px color-mix(in srgb, var(--accent) 45%, transparent);
+      box-shadow: 0 5px 14px rgba(23, 25, 30, 0.12), 0 0 0 2px color-mix(in srgb, var(--accent) 45%, transparent);
     }
     .card.compact {
       width: 176px;
       padding: 8px 10px;
       gap: 6px;
+    }
+    .card.compact.drawer-open {
+      width: 224px;
+      padding: 10px 11px;
     }
 
     .mode-tabs {
@@ -75,7 +79,11 @@
       transition: background 0.14s ease, color 0.14s ease;
     }
     .mode-tab:focus-visible,
-    .btn:focus-visible {
+    .btn:focus-visible,
+    .time-text:focus-visible,
+    .seg-btn:focus-visible,
+    .step-btn:focus-visible,
+    .preset-chip:focus-visible {
       outline: 2px solid var(--accent);
       outline-offset: 1px;
     }
@@ -118,6 +126,9 @@
     .readout {
       flex: 1;
       min-width: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
     }
     .phase-label {
       font-size: 11px;
@@ -140,32 +151,226 @@
       0%, 100% { transform: scale(1); opacity: 1; }
       50% { transform: scale(1.32); opacity: 0.6; }
     }
-    @media (prefers-reduced-motion: reduce) {
-      .live-dot.running { animation: none; }
-    }
+
     .time-text {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin: 1px 0 0 -5px;
+      padding: 1px 6px 2px 5px;
+      border: none;
+      border-radius: 7px;
+      background: transparent;
+      font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
       font-size: 20px;
       font-weight: 800;
       line-height: 1.18;
       letter-spacing: -0.02em;
       font-variant-numeric: tabular-nums;
       color: var(--ink);
-      min-width: 8ch;
       white-space: nowrap;
+      cursor: default;
+      transition: background 0.16s ease, color 0.16s ease, transform 0.14s ease;
     }
-    .time-text.long { font-size: 17.5px; }
-    .card.compact .time-text { font-size: 16px; }
-    .card.compact .time-text.long { font-size: 14px; }
+    .time-text.long { font-size: 16.5px; }
+    .card.compact .time-text { font-size: 15.5px; }
+    .card.compact .time-text.long { font-size: 13.5px; }
+    .time-text.adjustable {
+      cursor: pointer;
+    }
+    .time-digits {
+      display: inline-block;
+      border-bottom: 1px dashed transparent;
+      padding-bottom: 0.5px;
+      transition: border-color 0.16s ease;
+    }
+    .time-text.adjustable.idle-cue .time-digits {
+      border-bottom-color: color-mix(in srgb, var(--accent) 44%, rgba(23, 25, 30, 0.22));
+    }
+    .time-text.adjustable:hover,
+    .time-text.adjustable.open {
+      background: color-mix(in srgb, var(--accent) 11%, rgba(23, 25, 30, 0.03));
+    }
+    .time-text.adjustable:hover .time-digits,
+    .time-text.adjustable.open .time-digits {
+      border-bottom-color: var(--accent);
+    }
+    .time-text.wheel-pulse {
+      transform: scale(1.045);
+      color: var(--accent);
+    }
+    .time-cue {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 12px;
+      height: 12px;
+      color: var(--muted);
+      opacity: 0;
+      transform: translateY(0.5px);
+      transition: opacity 0.16s ease, color 0.16s ease, transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+      flex-shrink: 0;
+    }
+    .time-text.adjustable.idle-cue .time-cue {
+      opacity: 0.52;
+    }
+    .time-text.adjustable:hover .time-cue,
+    .time-text.adjustable.open .time-cue {
+      opacity: 0.95;
+      color: var(--accent);
+    }
+    .time-text.adjustable.open .time-cue {
+      transform: translateY(0.5px) rotate(180deg);
+    }
+    .time-text:not(.adjustable) .time-cue {
+      display: none;
+    }
 
     .sub-hint {
       font-size: 10.5px;
       color: var(--muted);
       margin-top: 1px;
+      max-width: 100%;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
     .card.compact .sub-hint { display: none; }
+
+    /* Smooth inline time-tuning drawer (zero keyboard focus / zero <input>) */
+    .time-drawer {
+      display: grid;
+      grid-template-rows: 0fr;
+      opacity: 0;
+      margin-top: -9px;
+      pointer-events: none;
+      transition:
+        grid-template-rows 180ms cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 150ms ease,
+        margin-top 180ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .card.compact .time-drawer {
+      margin-top: -6px;
+    }
+    .card.drawer-open .time-drawer {
+      grid-template-rows: 1fr;
+      opacity: 1;
+      margin-top: 0;
+      pointer-events: auto;
+    }
+    .drawer-clip {
+      overflow: hidden;
+    }
+    .drawer-inner {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 7px 0 2px;
+      border-top: 1px solid rgba(23, 25, 30, 0.08);
+    }
+
+    .drawer-seg {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2px;
+      padding: 2px;
+      border-radius: 8px;
+      background: rgba(23, 25, 30, 0.055);
+    }
+    .drawer-seg[hidden] { display: none; }
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 3px 4px;
+      border-radius: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+      transition: background 0.14s ease, color 0.14s ease;
+    }
+    .seg-btn.active {
+      background: #FFFFFF;
+      color: var(--ink);
+      box-shadow: 0 1px 2.5px rgba(23, 25, 30, 0.09);
+    }
+
+    .stepper-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 3px;
+    }
+    .step-btn {
+      border: 1px solid rgba(23, 25, 30, 0.11);
+      background: #FFFFFF;
+      color: var(--ink);
+      font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+      font-size: 10.5px;
+      font-weight: 700;
+      height: 24px;
+      min-width: 30px;
+      padding: 0 5px;
+      border-radius: 7px;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: background 0.12s ease, border-color 0.12s ease, transform 0.08s ease;
+    }
+    .step-btn:hover:not(:disabled) {
+      border-color: color-mix(in srgb, var(--accent) 45%, rgba(23, 25, 30, 0.2));
+      background: color-mix(in srgb, var(--accent) 7%, #FFFFFF);
+    }
+    .step-btn:active:not(:disabled) {
+      transform: scale(0.95);
+    }
+    .step-btn:disabled {
+      opacity: 0.36;
+      cursor: default;
+    }
+    .stepper-val {
+      flex: 1;
+      text-align: center;
+      font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+      font-size: 12px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .preset-row {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 3px;
+    }
+    .preset-chip {
+      border: 1px solid rgba(23, 25, 30, 0.10);
+      background: rgba(255, 255, 255, 0.85);
+      color: var(--muted);
+      font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+      font-size: 10px;
+      font-weight: 700;
+      height: 22px;
+      padding: 0 2px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-variant-numeric: tabular-nums;
+      transition: background 0.13s ease, border-color 0.13s ease, color 0.13s ease;
+    }
+    .preset-chip:hover {
+      border-color: color-mix(in srgb, var(--accent) 45%, rgba(23, 25, 30, 0.18));
+      color: var(--ink);
+    }
+    .preset-chip.active {
+      background: color-mix(in srgb, var(--accent) 14%, #FFFFFF);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
 
     .controls {
       display: flex;
@@ -179,7 +384,7 @@
       font-size: 11px;
       font-weight: 600;
       height: 27px;
-      padding: 0 7px;
+      padding: 0 8px;
       border-radius: 8px;
       cursor: pointer;
       white-space: nowrap;
@@ -214,6 +419,12 @@
       font-variant-numeric: tabular-nums;
     }
     .lap-row strong { color: var(--ink); font-weight: 700; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .live-dot.running { animation: none; }
+      .card, .time-drawer, .time-text, .time-cue, .ring-fg { transition-duration: 0.01ms !important; }
+      .time-text.wheel-pulse { transform: none; }
+    }
   </style>
 </head>
 <body>
@@ -237,14 +448,41 @@
             <span class="live-dot" id="live-dot"></span>
             <span id="phase-text">准备开始</span>
           </div>
-          <div class="time-text" id="time-text">25:00</div>
+          <button type="button" class="time-text adjustable idle-cue" id="time-text" aria-expanded="false" aria-controls="time-drawer">
+            <span class="time-digits" id="time-digits">25:00</span>
+            <span class="time-cue" id="time-cue" aria-hidden="true">
+              <svg width="10" height="10" viewBox="0 0 12 12" fill="none">
+                <path d="M2.5 4.5L6 8L9.5 4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </span>
+          </button>
           <div class="sub-hint" id="sub-hint">敲击键盘同步专注脉动</div>
         </div>
       </div>
+
+      <div class="time-drawer" id="time-drawer" aria-hidden="true" inert>
+        <div class="drawer-clip">
+          <div class="drawer-inner" id="drawer-inner">
+            <div class="drawer-seg" id="drawer-seg" role="tablist">
+              <button type="button" class="seg-btn active" id="seg-focus" data-target="focus" role="tab" aria-selected="true" tabindex="-1">专注 25m</button>
+              <button type="button" class="seg-btn" id="seg-break" data-target="break" role="tab" aria-selected="false" tabindex="-1">休息 5m</button>
+            </div>
+            <div class="stepper-row">
+              <button type="button" class="step-btn" data-delta="-5" aria-label="-5 min" tabindex="-1">-5</button>
+              <button type="button" class="step-btn" data-delta="-1" aria-label="-1 min" tabindex="-1">-1</button>
+              <span class="stepper-val" id="stepper-val">25m</span>
+              <button type="button" class="step-btn" data-delta="1" aria-label="+1 min" tabindex="-1">+1</button>
+              <button type="button" class="step-btn" data-delta="5" aria-label="+5 min" tabindex="-1">+5</button>
+            </div>
+            <div class="preset-row" id="preset-row"></div>
+          </div>
+        </div>
+      </div>
+
       <div class="controls">
         <button type="button" class="btn btn-primary" id="btn-toggle">开始</button>
         <button type="button" class="btn" id="btn-reset">重置</button>
-        <button type="button" class="btn" id="btn-add">+1m</button>
+        <button type="button" class="btn" id="btn-add" hidden>+5m</button>
         <button type="button" class="btn" id="btn-skip" hidden>跳过</button>
         <button type="button" class="btn" id="btn-lap" hidden>计次</button>
       </div>
@@ -256,6 +494,9 @@
     (function () {
       const api = window.KuroPlugin;
       const CIRC = 2 * Math.PI * 18;
+      const FOCUS_PRESETS = [15, 25, 45, 60, 90];
+      const BREAK_PRESETS = [5, 10, 15, 20, 30];
+
       let locale = 'zh';
       let cfg = {
         mode: 'pomodoro',
@@ -281,6 +522,14 @@
       };
       let beatCount = 0;
       let beatTimer = 0;
+      let wheelPulseTimer = 0;
+      let wheelAcc = 0;
+      let wheelResetTimer = 0;
+      let drawerOpen = false;
+      let drawerTarget = 'focus'; // 'focus' | 'break' (used in pomodoro mode)
+      let lastPresetSig = '';
+      let isClosingDrawer = false;
+      let closeResizeTimer = 0;
       let lastReportedH = 0;
       let lastReportedW = 0;
 
@@ -291,7 +540,16 @@
       const liveDot = document.getElementById('live-dot');
       const phaseText = document.getElementById('phase-text');
       const timeText = document.getElementById('time-text');
+      const timeDigits = document.getElementById('time-digits');
       const subHint = document.getElementById('sub-hint');
+      const timeDrawer = document.getElementById('time-drawer');
+      const drawerInner = document.getElementById('drawer-inner');
+      const drawerSeg = document.getElementById('drawer-seg');
+      const segFocus = document.getElementById('seg-focus');
+      const segBreak = document.getElementById('seg-break');
+      const stepperVal = document.getElementById('stepper-val');
+      const presetRow = document.getElementById('preset-row');
+      const stepBtns = document.querySelectorAll('.step-btn');
       const btnToggle = document.getElementById('btn-toggle');
       const btnReset = document.getElementById('btn-reset');
       const btnAdd = document.getElementById('btn-add');
@@ -313,6 +571,62 @@
         return String(m).padStart(2, '0') + ':' + String(r).padStart(2, '0');
       }
 
+      function fmtDuration(mins) {
+        const m = Math.max(1, Math.round(Number(mins) || 1));
+        if (m < 60) return m + 'm';
+        const h = Math.floor(m / 60);
+        const r = m % 60;
+        return r === 0 ? (h + 'h') : (h + 'h ' + r + 'm');
+      }
+
+      function getActiveTargetSpec(forWheel) {
+        if (cfg.mode === 'countdown') {
+          return {
+            key: 'countdownMinutes',
+            min: 1,
+            max: 720,
+            val: Math.max(1, Math.min(720, Math.round(Number(cfg.countdownMinutes) || 25))),
+            presets: FOCUS_PRESETS
+          };
+        }
+        const useBreak = forWheel
+          ? (drawerOpen ? drawerTarget === 'break' : rt.phase === 'break')
+          : drawerTarget === 'break';
+        if (useBreak) {
+          return {
+            key: 'breakMinutes',
+            min: 1,
+            max: 120,
+            val: Math.max(1, Math.min(120, Math.round(Number(cfg.breakMinutes) || 5))),
+            presets: BREAK_PRESETS
+          };
+        }
+        return {
+          key: 'focusMinutes',
+          min: 1,
+          max: 720,
+          val: Math.max(1, Math.min(720, Math.round(Number(cfg.focusMinutes) || 25))),
+          presets: FOCUS_PRESETS
+        };
+      }
+
+      function commitDurationValue(key, nextVal, min, max) {
+        const clamped = Math.max(min, Math.min(max, Math.round(nextVal)));
+        if (clamped === Number(cfg[key])) return false;
+        cfg[key] = clamped;
+        const patch = {};
+        patch[key] = clamped;
+        api.patchConfig(patch);
+        renderDrawer();
+        return true;
+      }
+
+      function stepActiveDuration(delta, forWheel) {
+        if (cfg.mode === 'stopwatch') return false;
+        const spec = getActiveTargetSpec(forWheel);
+        return commitDurationValue(spec.key, spec.val + delta, spec.min, spec.max);
+      }
+
       function computeDisplayMs() {
         const now = Date.now();
         if (cfg.mode === 'stopwatch') {
@@ -328,15 +642,136 @@
         return Math.max(0, Number(rt.remainingMs) || 0);
       }
 
-      function reportBounds() {
+      function reportBounds(forceMinH) {
+        if (isClosingDrawer && !forceMinH) return;
         const rect = card.getBoundingClientRect();
-        const w = Math.ceil(rect.width + 14);
-        const h = Math.ceil(rect.height + 14);
+        const w = Math.ceil(rect.width + 24);
+        const h = Math.ceil(Math.max(rect.height, Number(forceMinH) || 0) + 24);
         if (Math.abs(w - lastReportedW) >= 2 || Math.abs(h - lastReportedH) >= 2) {
           lastReportedW = w;
           lastReportedH = h;
           api.requestResize({ width: w, height: h });
         }
+      }
+
+      function syncDrawerInteractivity() {
+        const hadFocusInside = !drawerOpen && timeDrawer.contains(document.activeElement);
+        timeDrawer.inert = !drawerOpen;
+        timeDrawer.setAttribute('aria-hidden', drawerOpen ? 'false' : 'true');
+        const controls = timeDrawer.querySelectorAll('button');
+        controls.forEach((el) => {
+          if (drawerOpen) el.removeAttribute('tabindex');
+          else el.setAttribute('tabindex', '-1');
+        });
+        if (hadFocusInside) {
+          if (cfg.mode !== 'stopwatch' && !timeText.disabled) {
+            timeText.focus();
+          } else if (document.activeElement && typeof document.activeElement.blur === 'function') {
+            document.activeElement.blur();
+          }
+        }
+      }
+
+      function setDrawerOpen(nextOpen) {
+        const want = Boolean(nextOpen) && cfg.mode !== 'stopwatch';
+        if (want === drawerOpen) return;
+        clearTimeout(closeResizeTimer);
+        drawerOpen = want;
+        if (drawerOpen) {
+          isClosingDrawer = false;
+          if (cfg.mode === 'pomodoro') {
+            drawerTarget = rt.phase === 'break' ? 'break' : 'focus';
+          }
+          card.classList.add('drawer-open');
+          renderDrawer();
+          syncDrawerInteractivity();
+          renderTimeTriggerState();
+          // Pre-allocate target iframe height immediately so the 180ms slide-in never clips
+          const extraH = drawerInner.scrollHeight + (cfg.compact ? 14 : 10);
+          const baseW = 224 + 24;
+          const estH = Math.ceil(card.getBoundingClientRect().height + extraH + 24);
+          if (estH > lastReportedH || baseW > lastReportedW) {
+            lastReportedW = Math.max(lastReportedW, baseW);
+            lastReportedH = Math.max(lastReportedH, estH);
+            api.requestResize({ width: lastReportedW, height: lastReportedH });
+          }
+          closeResizeTimer = setTimeout(() => reportBounds(), 210);
+        } else {
+          isClosingDrawer = true;
+          card.classList.remove('drawer-open');
+          syncDrawerInteractivity();
+          renderTimeTriggerState();
+          // Wait for collapse animation before shrinking iframe height
+          closeResizeTimer = setTimeout(() => {
+            isClosingDrawer = false;
+            reportBounds();
+          }, 205);
+        }
+      }
+
+      function renderTimeTriggerState() {
+        const adjustable = cfg.mode !== 'stopwatch';
+        timeText.disabled = !adjustable;
+        timeText.classList.toggle('adjustable', adjustable);
+        timeText.classList.toggle('open', adjustable && drawerOpen);
+        timeText.classList.toggle('idle-cue', adjustable && rt.status !== 'running');
+        if (adjustable) {
+          timeText.setAttribute('aria-expanded', drawerOpen ? 'true' : 'false');
+          timeText.title = isEn()
+            ? 'Click to adjust · Scroll ±1m (Shift ±5m)'
+            : '点击调时 · 滚轮 ±1分 (Shift ±5分)';
+        } else {
+          timeText.removeAttribute('aria-expanded');
+          timeText.removeAttribute('title');
+        }
+      }
+
+      function renderDrawer() {
+        if (cfg.mode === 'stopwatch') return;
+        const isPomo = cfg.mode === 'pomodoro';
+        drawerSeg.hidden = !isPomo;
+        if (isPomo) {
+          const fMin = Math.max(1, Math.min(720, Math.round(Number(cfg.focusMinutes) || 25)));
+          const bMin = Math.max(1, Math.min(120, Math.round(Number(cfg.breakMinutes) || 5)));
+          segFocus.textContent = (isEn() ? 'Focus ' : '专注 ') + fmtDuration(fMin);
+          segBreak.textContent = (isEn() ? 'Break ' : '休息 ') + fmtDuration(bMin);
+          segFocus.classList.toggle('active', drawerTarget === 'focus');
+          segFocus.setAttribute('aria-selected', drawerTarget === 'focus' ? 'true' : 'false');
+          segBreak.classList.toggle('active', drawerTarget === 'break');
+          segBreak.setAttribute('aria-selected', drawerTarget === 'break' ? 'true' : 'false');
+        }
+
+        const spec = getActiveTargetSpec(false);
+        stepperVal.textContent = fmtDuration(spec.val);
+        stepBtns.forEach((btn) => {
+          const d = Number(btn.dataset.delta) || 0;
+          btn.disabled = (d < 0 && spec.val <= spec.min) || (d > 0 && spec.val >= spec.max);
+        });
+
+        // Keep preset button DOM nodes stable across 250ms ticks so clicks are never dropped
+        const presetSig = cfg.mode + '|' + drawerTarget + '|' + locale + '|' + spec.presets.join(',');
+        if (presetSig !== lastPresetSig) {
+          lastPresetSig = presetSig;
+          presetRow.innerHTML = '';
+          for (const pv of spec.presets) {
+            const chip = document.createElement('button');
+            chip.type = 'button';
+            chip.className = 'preset-chip';
+            chip.dataset.presetVal = String(pv);
+            chip.textContent = pv + 'm';
+            if (!drawerOpen) chip.setAttribute('tabindex', '-1');
+            chip.addEventListener('click', () => {
+              const curSpec = getActiveTargetSpec(false);
+              commitDurationValue(curSpec.key, pv, curSpec.min, curSpec.max);
+            });
+            presetRow.appendChild(chip);
+          }
+        }
+        presetRow.querySelectorAll('.preset-chip').forEach((chip) => {
+          const active = Number(chip.dataset.presetVal) === spec.val;
+          chip.classList.toggle('active', active);
+          chip.setAttribute('aria-pressed', active ? 'true' : 'false');
+        });
       }
 
       function renderLaps() {
@@ -362,6 +797,9 @@
         document.documentElement.style.setProperty('--accent', cfg.accentColor || '#B45309');
         wrap.className = 'wrap ' + (cfg.position || 'top-right');
         card.classList.toggle('compact', Boolean(cfg.compact));
+        if (cfg.mode === 'stopwatch' && drawerOpen) {
+          setDrawerOpen(false);
+        }
 
         modeTabs.forEach((btn) => {
           const m = btn.dataset.mode;
@@ -376,8 +814,9 @@
         const ms = computeDisplayMs();
         const sec = cfg.mode === 'stopwatch' ? Math.floor(ms / 1000) : Math.ceil(ms / 1000);
         const formatted = fmtSeconds(sec);
-        timeText.textContent = formatted;
+        timeDigits.textContent = formatted;
         timeText.classList.toggle('long', formatted.length > 5);
+        renderTimeTriggerState();
 
         let ratio = 1;
         if (cfg.mode === 'stopwatch') {
@@ -424,7 +863,9 @@
           btnToggle.textContent = isEn() ? 'Start' : '开始';
         }
         btnReset.textContent = isEn() ? 'Reset' : '重置';
-        btnAdd.hidden = cfg.mode === 'stopwatch';
+        // Only show +5m extend button while actively running (non-stopwatch)
+        btnAdd.hidden = cfg.mode === 'stopwatch' || rt.status !== 'running';
+        btnAdd.textContent = '+5m';
         btnSkip.hidden = cfg.mode !== 'pomodoro' || Boolean(cfg.compact);
         btnSkip.textContent = isEn() ? 'Skip' : '跳过';
         btnLap.hidden = cfg.mode !== 'stopwatch';
@@ -434,14 +875,19 @@
           subHint.textContent = isEn()
             ? 'Typing rhythm · ' + beatCount
             : '专注节奏同步 · ' + beatCount + ' 拍';
+        } else if (cfg.mode !== 'stopwatch' && rt.status !== 'running') {
+          subHint.textContent = isEn()
+            ? 'Click or scroll time to tune'
+            : '点击或滚轮轻调时长';
         } else {
           subHint.textContent = isEn()
             ? 'Pulses gently as you type'
             : '敲击键盘同步专注脉动';
         }
 
+        if (drawerOpen) renderDrawer();
         renderLaps();
-        requestAnimationFrame(reportBounds);
+        requestAnimationFrame(() => reportBounds());
       }
 
       // Refresh visual clock at 250ms purely from canonical host timestamps (never mutating time!)
@@ -449,23 +895,131 @@
         if (rt.status === 'running') render();
       }, 250);
 
+      // Observe card height/width transitions cleanly
+      if (typeof ResizeObserver === 'function') {
+        const ro = new ResizeObserver(() => reportBounds());
+        ro.observe(card);
+      }
+
+      // Click time readout to toggle smooth inline time drawer
+      timeText.addEventListener('click', () => {
+        if (cfg.mode === 'stopwatch') return;
+        setDrawerOpen(!drawerOpen);
+      });
+
+      // Wheel-to-adjust directly over the time readout (±1m, Shift ±5m; supports pixel, line, page & Shift+deltaX)
+      timeText.addEventListener('wheel', (e) => {
+        if (cfg.mode === 'stopwatch') return;
+        e.preventDefault();
+        const primaryDelta = (e.shiftKey && Math.abs(e.deltaX) > Math.abs(e.deltaY))
+          ? e.deltaX
+          : (Math.abs(e.deltaY) > 0 ? e.deltaY : e.deltaX);
+        if (!primaryDelta) return;
+
+        let dir = 0;
+        if (e.deltaMode === 1 || e.deltaMode === 2) {
+          // DOM_DELTA_LINE (±1..±3 lines) or DOM_DELTA_PAGE: step immediately per notch
+          wheelAcc = 0;
+          dir = primaryDelta < 0 ? 1 : -1;
+        } else {
+          // DOM_DELTA_PIXEL: smooth accumulator; reset on direction reversal or >450ms idle
+          if (wheelAcc !== 0 && Math.sign(wheelAcc) !== Math.sign(primaryDelta)) {
+            wheelAcc = 0;
+          }
+          wheelAcc += primaryDelta;
+          clearTimeout(wheelResetTimer);
+          wheelResetTimer = setTimeout(() => { wheelAcc = 0; }, 450);
+          if (Math.abs(wheelAcc) < 28) return;
+          dir = wheelAcc < 0 ? 1 : -1;
+          wheelAcc = 0;
+        }
+
+        const step = e.shiftKey ? 5 : 1;
+        if (stepActiveDuration(dir * step, true)) {
+          timeText.classList.add('wheel-pulse');
+          clearTimeout(wheelPulseTimer);
+          wheelPulseTimer = setTimeout(() => timeText.classList.remove('wheel-pulse'), 170);
+        }
+      }, { passive: false });
+
+      // Pomodoro focus/break micro-segmented toggle
+      [segFocus, segBreak].forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const target = btn.dataset.target === 'break' ? 'break' : 'focus';
+          if (target !== drawerTarget) {
+            drawerTarget = target;
+            renderDrawer();
+          }
+        });
+      });
+
+      // Stepper buttons with press-and-hold auto-repeat (380ms delay, 110ms interval)
+      stepBtns.forEach((btn) => {
+        const delta = Number(btn.dataset.delta) || 0;
+        let holdTimeout = 0;
+        let holdInterval = 0;
+
+        function stopHold() {
+          clearTimeout(holdTimeout);
+          clearInterval(holdInterval);
+          holdTimeout = 0;
+          holdInterval = 0;
+        }
+
+        btn.addEventListener('pointerdown', (e) => {
+          if (e.button !== 0 || btn.disabled) return;
+          e.preventDefault();
+          stopHold();
+          stepActiveDuration(delta, false);
+          holdTimeout = setTimeout(() => {
+            holdInterval = setInterval(() => {
+              if (!stepActiveDuration(delta, false)) stopHold();
+            }, 110);
+          }, 380);
+        });
+        btn.addEventListener('pointerup', stopHold);
+        btn.addEventListener('pointerleave', stopHold);
+        btn.addEventListener('pointercancel', stopHold);
+        btn.addEventListener('blur', stopHold);
+        btn.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            stepActiveDuration(delta, false);
+          }
+        });
+      });
+
+      // Collapse drawer on Escape (capture phase so host modals aren't dismissed when closing drawer)
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && drawerOpen) {
+          e.stopPropagation();
+          e.preventDefault();
+          setDrawerOpen(false);
+        }
+      }, true);
+
       modeTabs.forEach((btn) => {
         btn.addEventListener('click', () => {
           const nextMode = btn.dataset.mode;
           if (nextMode && nextMode !== cfg.mode) {
+            if (nextMode === 'stopwatch') setDrawerOpen(false);
             api.patchConfig({ mode: nextMode });
           }
         });
       });
 
       btnToggle.addEventListener('click', () => {
-        if (rt.status === 'running') api.sendCommand('pause');
-        else if (rt.status === 'completed') api.sendCommand('restart');
-        else api.sendCommand('start');
+        if (rt.status === 'running') {
+          api.sendCommand('pause');
+        } else {
+          if (drawerOpen) setDrawerOpen(false);
+          if (rt.status === 'completed') api.sendCommand('restart');
+          else api.sendCommand('start');
+        }
       });
 
       btnReset.addEventListener('click', () => api.sendCommand('reset'));
-      btnAdd.addEventListener('click', () => api.sendCommand('addTime', { deltaMinutes: 1 }));
+      btnAdd.addEventListener('click', () => api.sendCommand('addTime', { deltaMinutes: 5 }));
       btnSkip.addEventListener('click', () => api.sendCommand('skipPhase'));
       btnLap.addEventListener('click', () => api.sendCommand('lap'));
 
@@ -473,6 +1027,7 @@
         locale = ctx.locale || 'zh';
         if (ctx.config) cfg = Object.assign({}, cfg, ctx.config);
         if (ctx.runtime) rt = Object.assign({}, rt, ctx.runtime);
+        syncDrawerInteractivity();
         render();
       });
 

@@ -1413,6 +1413,18 @@
 
   function emitSanitizedTypingBeat(opts) {
     const options = opts || {};
+    const isPrivacyCovered = mergedVisual.privacyCover && mergedVisual.privacyStyle !== 'closedEyes';
+
+    // Privacy guarantee (matching desktop): suppress typingBeat dispatch entirely while password field is focused!
+    if (passwordBoxActive || options.fromPasswordInput) {
+      if (catState && activeResolvedSkin && Renderer && isPrivacyCovered) {
+        typingHandParity = (typingHandParity + 1) & 1;
+        const hand = options.hand || (typingHandParity === 0 ? 'left' : 'right');
+        catState.earTwitch = hand === 'left' ? -0.35 : 0.35;
+      }
+      return;
+    }
+
     const nowMs = Date.now();
     typingTimestamps.push(nowMs);
     typingBeatSeq += 1;
@@ -1421,8 +1433,7 @@
     typingHandParity = (typingHandParity + 1) & 1;
     const hand = options.hand || (typingHandParity === 0 ? 'left' : 'right');
 
-    const isPrivacyCovered = mergedVisual.privacyCover && mergedVisual.privacyStyle !== 'closedEyes';
-    const suppressBadge = Boolean(options.suppressKeyLabel || passwordBoxActive || mergedVisual.privacyCover);
+    const suppressBadge = Boolean(options.suppressKeyLabel || mergedVisual.privacyCover);
 
     if (catState && activeResolvedSkin && Renderer) {
       if (isPrivacyCovered) {
@@ -2217,9 +2228,9 @@
     if (e.isComposing || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
     if (IGNORED_TYPING_KEYS.has(e.key)) return;
 
-    // If user is typing inside our host password experience box, never emit real key code/badge!
-    if (e.target && e.target.id === 'pstage-password-input') {
-      emitSanitizedTypingBeat({ suppressKeyLabel: true });
+    // Privacy guarantee: never dispatch typingBeat to plugins while password experience box is focused
+    if (passwordBoxActive || (e.target && e.target.id === 'pstage-password-input')) {
+      emitSanitizedTypingBeat({ suppressKeyLabel: true, fromPasswordInput: true });
       return;
     }
     if (isEditableTarget(e.target)) return;
