@@ -1,9 +1,11 @@
-# KuroCat Skin Workshop & Community Plaza (workshop.kurocat.cc)
+# KuroCat Skin Workshop, Plugin Market & Community Plaza (workshop.kurocat.cc)
 
-> Official free browser-based 2.5D cat skin editor, accessory studio, and community plaza for KuroCat (`https://kurocat.cc/`), the native open-source desktop cat pet for macOS, Windows, Linux, and UOS.
+> Official free browser-based 2.5D cat skin editor, `.kuroplugin` Plugin Market, accessory studio, and community plaza for KuroCat (`https://kurocat.cc/`), the native open-source desktop cat pet for macOS, Windows, Linux, and UOS.
 
 ## Official Links
 - [KuroCat Skin Workshop & Plaza](https://workshop.kurocat.cc/)
+- [KuroCat Plugin Market (Indexable Overview)](https://workshop.kurocat.cc/plugins/)
+- [KuroCat Plugin Market (Live Interactive Viewer)](https://workshop.kurocat.cc/#plugins)
 - [KuroCat Official Homepage (Chinese)](https://kurocat.cc/)
 - [KuroCat Official Homepage (English)](https://kurocat.cc/en/)
 - [OBS & Streaming Setup Guide](https://kurocat.cc/obs-guide/)
@@ -20,5 +22,14 @@
 - **Accessories**: 招财小鱼发卡, 8-bit 像素大佬墨镜, 魔法小尖帽, 抹茶奶油小领结.
 - **65% Keyboards**: 小豆泥复古灰键 (`douni-retro`), 樱花奶盖 65% (`sakura-milk`), 抹茶拿铁 65% (`matcha-latte`), 赛博电青 65% (`cyber-vapor`), 复古掌机 DMG (`gameboy-retro`).
 
-## How to Install Any Skin or Keyboard
-- Drag and drop any `.kurocat` or `.kurokb` file directly onto your running KuroCat desktop pet window on macOS, Windows, or Linux to apply immediately.
+## How to Install Any Skin, Keyboard, or Plugin
+- Drag and drop any `.kurocat`, `.kurokb`, or `.kuroplugin` file directly onto your running KuroCat desktop pet window on macOS, Windows, or Linux (`v1.8.1+`) to install or apply immediately.
+
+## Official `.kuroplugin` Add-ons
+- **pomodoro-timer**: Focus/break Pomodoro & countdown timer with inline scroll-wheel and drawer duration adjustment.
+- **paw-cover-privacy**: Double-paw eye cover & shy peek animation when password fields are focused.
+- **hover-transparent**: Smoothly fades the pet when the cursor hovers over it.
+- **typing-combo-fx**: Starlight/petal/sparkle combo particles during fast typing.
+- **caps-lock-indicator**: Clean Caps Lock keycap badge.
+- **skin-swap-theater**: Multi-beat shift-handover theater animation when switching skins.
+- **app-focus-mood**: Reacts with mood/accessory cues based on the active foreground app.
