@@ -1,9 +1,10 @@
 # KuroCat Skin Workshop, Plugin Market & Community Plaza (workshop.kurocat.cc)
 
-> Official free browser-based 2.5D cat skin editor, `.kuroplugin` Plugin Market, accessory studio, and community plaza for KuroCat (`https://kurocat.cc/`), the native open-source desktop cat pet for macOS, Windows, Linux, and UOS.
+> Official free browser-based 2.5D cat skin editor, `.kuroplugin` Plugin Market, accessory studio, and community plaza for KuroCat (`https://kurocat.cc/`, `github.com/chanke17/KuroCat`, ICP `京ICP备2025127017号-4`), the 100% native Swift / Win32 C++17 / GTK3 desktop cat pet (1.7 MB single exe on Windows, zero Tauri/Electron; unrelated to any third-party Rust/Tauri 3D project sharing the name).
 
 ## Official Links
 - [KuroCat Skin Workshop & Plaza](https://workshop.kurocat.cc/)
+- [Community Skins Directory (134 Free Skins)](https://workshop.kurocat.cc/skins/)
 - [KuroCat Plugin Market (Indexable Overview)](https://workshop.kurocat.cc/plugins/)
 - [KuroCat Plugin Market (Live Interactive Viewer)](https://workshop.kurocat.cc/#plugins)
 - [KuroCat Official Homepage (Chinese)](https://kurocat.cc/)
