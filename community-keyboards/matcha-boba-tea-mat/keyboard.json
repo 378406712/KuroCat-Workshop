@@ -1,0 +1,16 @@
+{
+  "formatVersion": 1,
+  "name": "抹茶啵啵茶席",
+  "author": "一路向北",
+  "colors": {
+    "mouseBody": "#F8F3E6",
+    "mouseBorder": "#2F3B2C",
+    "wheel": "#9CB86B",
+    "base": "#2F3B2C",
+    "deck": "#556B3F",
+    "key": "#F5EFDF",
+    "keyBorder": "#DDD5BC",
+    "accent": "#B5482F",
+    "darkText": true
+  }
+}
