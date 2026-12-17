@@ -1,0 +1,16 @@
+{
+  "formatVersion": 1,
+  "name": "芋泥格纹烘焙台",
+  "author": "一路向北",
+  "colors": {
+    "mouseBody": "#FFF7EC",
+    "mouseBorder": "#5C3E5A",
+    "wheel": "#D98CA0",
+    "base": "#5C3E5A",
+    "deck": "#C78EA3",
+    "key": "#FFFCF7",
+    "keyBorder": "#E8CDD8",
+    "accent": "#A588C9",
+    "darkText": true
+  }
+}
