@@ -7,7 +7,7 @@
 ## Overview
 KuroCat Workshop is the official, free, zero-account web companion for the KuroCat native desktop pet (`v1.8.x`). It hosts:
 1. **2.5D Cat Skin Editor (`.kurocat` v2)**: Photo color analyzer, bezier coat regions, 2.5D sticker accessories, and real-time WebGL/Canvas preview.
-2. **Community Skins, Accessories & 65% Mechanical Keyboards (`.kurokb`)**: 120+ community cat skins, 110+ accessories, and 40+ mechanical keyboard themes.
+2. **Community Skins, Accessories & 65% Mechanical Keyboards (`.kurokb`)**: 135 community cat skins, 116 accessories, and 41 mechanical keyboard themes.
 3. **KuroCat Plugin Market (`.kuroplugin` v1)**: On-demand add-ons that keep the core desktop app lightweight (~1.7 MB on Windows, ~2.1 MB on macOS, zero Electron).
 
 ## Official Plugins (`.kuroplugin`)
@@ -24,3 +24,6 @@ KuroCat Workshop is the official, free, zero-account web companion for the KuroC
 ## Installation (Zero-Friction Drag & Drop)
 - Download any `.kurocat`, `.kurokb`, or `.kuroplugin` file from `workshop.kurocat.cc`.
 - Drag and drop the file directly onto the running KuroCat desktop pet (`v1.8.1+` on macOS, Windows, or Linux) to install and enable immediately.
+
+- [Community Accessories Directory (116 Accessories)](https://workshop.kurocat.cc/accessories/)
+- [Community Keyboards Directory (41 .kurokb Themes)](https://workshop.kurocat.cc/keyboards/)

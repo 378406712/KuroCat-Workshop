@@ -4,7 +4,7 @@
 
 ## Official Links
 - [KuroCat Skin Workshop & Plaza](https://workshop.kurocat.cc/)
-- [Community Skins Directory (134 Free Skins)](https://workshop.kurocat.cc/skins/)
+- [Community Skins Directory (135 Free Skins)](https://workshop.kurocat.cc/skins/)
 - [KuroCat Plugin Market (Indexable Overview)](https://workshop.kurocat.cc/plugins/)
 - [KuroCat Plugin Market (Live Interactive Viewer)](https://workshop.kurocat.cc/#plugins)
 - [KuroCat Official Homepage (Chinese)](https://kurocat.cc/)
@@ -34,3 +34,6 @@
 - **caps-lock-indicator**: Clean Caps Lock keycap badge.
 - **skin-swap-theater**: Multi-beat shift-handover theater animation when switching skins.
 - **app-focus-mood**: Reacts with mood/accessory cues based on the active foreground app.
+
+- [Community Accessories Directory (116 Accessories)](https://workshop.kurocat.cc/accessories/)
+- [Community Keyboards Directory (41 .kurokb Themes)](https://workshop.kurocat.cc/keyboards/)
