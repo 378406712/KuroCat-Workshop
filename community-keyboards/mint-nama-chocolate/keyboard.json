@@ -1,0 +1,16 @@
+{
+  "formatVersion": 1,
+  "name": "薄荷生巧",
+  "author": "chm",
+  "colors": {
+    "mouseBody": "#E2EFE8",
+    "mouseBorder": "#B0C8BD",
+    "wheel": "#806B72",
+    "base": "#B0C8BD",
+    "deck": "#69575E",
+    "key": "#ECF6F0",
+    "keyBorder": "#B0C8BD",
+    "accent": "#806B72",
+    "darkText": true
+  }
+}
