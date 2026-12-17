@@ -1,0 +1,16 @@
+{
+  "formatVersion": 1,
+  "name": "杨枝甘露冰饮台",
+  "author": "一路向北",
+  "colors": {
+    "mouseBody": "#FFF6E8",
+    "mouseBorder": "#0E4744",
+    "wheel": "#FFD166",
+    "base": "#0F4A45",
+    "deck": "#1E6F63",
+    "key": "#FFF9EC",
+    "keyBorder": "#7FC7B5",
+    "accent": "#FF7A8A",
+    "darkText": true
+  }
+}
